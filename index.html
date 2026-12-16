@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CreatorSink - Agent Dashboard</title>
+  <title>CreatorSink - Agent Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -24,321 +24,392 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col md:flex-row">
+<body class="min-h-screen bg-[#0b0f19] text-gray-100">
 
-  <!-- Sidebar Navigation -->
-  <aside class="w-full md:w-64 bg-[#0f1523] border-b md:border-b-0 md:border-r border-gray-800 flex flex-col justify-between shrink-0">
-    <div class="p-4">
-      <!-- Brand Logo -->
-      <div class="flex items-center gap-2 mb-6 px-2">
-        <span class="text-amber-400 text-xl">⚡</span>
-        <span class="text-xl font-bold text-amber-400 tracking-tight">CreatorSink</span>
+  <!-- ========================================== -->
+  <!-- 1. AGENT LOGIN SCREEN (HOME PAGE)          -->
+  <!-- ========================================== -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#111827] border border-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="flex items-center justify-center gap-2 mb-2">
+        <span class="text-amber-400 text-2xl">⚡</span>
+        <span class="text-2xl font-bold text-amber-400 tracking-tight">CreatorSink</span>
       </div>
+      <p class="text-center text-xs text-gray-400 mb-6">Authorized Agent Portal • Secure Login</p>
 
-      <!-- Navigation Links -->
-      <nav class="space-y-2">
-        <button onclick="showSection('overview-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-medium text-sm transition">
-          Overview & Tracker
-        </button>
-
-        <button onclick="showSection('upload-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white font-medium text-sm transition">
-          Upload Reels (Task)
-        </button>
-
-        <button onclick="showSection('refer-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white font-medium text-sm transition">
-          Refer & Earn
-        </button>
-
-        <button onclick="showSection('terms-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white font-medium text-sm transition">
-          Terms & Conditions
-        </button>
-      </nav>
-    </div>
-
-    <div class="p-4 border-t border-gray-800 hidden md:block">
-      <p class="text-xs text-gray-500">CreatorSink Agent Portal v1.2</p>
-    </div>
-  </aside>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 p-4 md:p-8 overflow-y-auto">
-    
-    <!-- Top Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-      <div>
-        <h1 class="text-xl md:text-2xl font-bold text-white">Welcome back, kishansuval@gmail.com</h1>
-        <p class="text-xs text-gray-400 mt-0.5">Session Verified • Device Locked • 7-Day Activity Monitor Active</p>
-      </div>
-      <button onclick="alert('Signed out successfully!')" class="self-start sm:self-auto px-4 py-2 bg-[#161e31] hover:bg-gray-800 border border-gray-700 rounded-lg text-xs font-medium text-gray-300 transition">
-        Sign Out
-      </button>
-    </div>
-
-    <!-- Stats Grid (Visible across dashboard) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-      <!-- Daily Task Target -->
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">DAILY TASK TARGET</p>
-        <p class="text-2xl font-bold text-blue-400">20 Reels / Day</p>
-        <p class="text-xs text-gray-400 mt-1">Min 15s • Max 60s (1080p)</p>
-      </div>
-
-      <!-- Completed Today -->
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">COMPLETED TODAY</p>
-        <p id="completed-today-count" class="text-2xl font-bold text-white">01</p>
-        <p class="text-xs text-emerald-400 mt-1">Submitted for review</p>
-      </div>
-
-      <!-- License Status -->
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">LICENSE STATUS</p>
-        <p id="license-status-text" class="text-2xl font-bold text-emerald-400">Active</p>
-        <p id="license-subtext" class="text-xs text-gray-400 mt-1">Key Validated</p>
-      </div>
-
-      <!-- Inactivity Threshold -->
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">INACTIVITY THRESHOLD</p>
-        <p id="inactivity-days-text" class="text-2xl font-bold text-emerald-400">7 Days</p>
-        <p id="inactivity-subtext" class="text-xs text-emerald-400 mt-1">Safe</p>
-      </div>
-
-      <!-- Reels Earnings -->
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">REELS EARNINGS (₹60/REEL)</p>
-        <p id="reels-earnings-text" class="text-2xl font-bold text-emerald-400">₹60</p>
-        <p id="approved-reels-subtext" class="text-xs text-gray-400 mt-1">1 Approved Reels (30-Day Payout)</p>
-      </div>
-
-      <!-- Referral Earnings -->
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">REFERRAL EARNINGS (₹499)</p>
-        <p id="referral-earnings-text" class="text-2xl font-bold text-amber-400">₹0</p>
-        <p id="active-referrals-subtext" class="text-xs text-gray-400 mt-1">0 Active Referrals (Min 3 to Withdraw)</p>
-      </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- SECTION 1: OVERVIEW & TRACKER              -->
-    <!-- ========================================== -->
-    <div id="overview-section" class="tab-content space-y-6">
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <h2 class="text-base font-bold text-white">Agent Reel Submission & Approval Tracker</h2>
-          <span class="text-xs text-gray-400">₹60 credited upon Admin Approval</span>
+      <form onsubmit="handleAgentLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Agent Email Address *</label>
+          <input type="email" id="login-email" placeholder="agent@creatorsink.in" required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
         </div>
 
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-gray-800 text-[11px] uppercase text-gray-400">
-                <th class="py-3 px-3">Reel ID</th>
-                <th class="py-3 px-3">Title & Topic</th>
-                <th class="py-3 px-3">Duration</th>
-                <th class="py-3 px-3">Admin Status</th>
-                <th class="py-3 px-3">Earning</th>
-              </tr>
-            </thead>
-            <tbody id="reels-table-body" class="divide-y divide-gray-800/60 text-sm">
-              <tr>
-                <td class="py-3.5 px-3 font-mono text-xs text-gray-300">#RL-103</td>
-                <td class="py-3.5 px-3">
-                  <p class="font-medium text-white">Hello</p>
-                  <p class="text-xs text-gray-400">Crazy</p>
-                </td>
-                <td class="py-3.5 px-3 text-gray-300">15s</td>
-                <td class="py-3.5 px-3">
-                  <span class="status-badge px-2.5 py-1 rounded text-xs font-medium bg-amber-500/20 text-amber-400">Pending</span>
-                </td>
-                <td class="py-3.5 px-3 earning-cell text-gray-400">₹0 (Pending)</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-3 font-mono text-xs text-gray-300">#RL-101</td>
-                <td class="py-3.5 px-3">
-                  <p class="font-medium text-white">Gold Market Liquidity Setup</p>
-                  <p class="text-xs text-gray-400">Trading</p>
-                </td>
-                <td class="py-3.5 px-3 text-gray-300">42s</td>
-                <td class="py-3.5 px-3">
-                  <span class="px-2.5 py-1 rounded text-xs font-medium bg-emerald-500/20 text-emerald-400">Approved</span>
-                </td>
-                <td class="py-3.5 px-3 text-emerald-400 font-medium">+₹60</td>
-              </tr>
-              <tr>
-                <td class="py-3.5 px-3 font-mono text-xs text-gray-300">#RL-102</td>
-                <td class="py-3.5 px-3">
-                  <p class="font-medium text-white">Global Economy Update</p>
-                  <p class="text-xs text-gray-400">Finance</p>
-                </td>
-                <td class="py-3.5 px-3 text-gray-300">55s</td>
-                <td class="py-3.5 px-3">
-                  <span class="status-badge px-2.5 py-1 rounded text-xs font-medium bg-amber-500/20 text-amber-400">Pending</span>
-                </td>
-                <td class="py-3.5 px-3 earning-cell text-gray-400">₹0 (Pending)</td>
-              </tr>
-            </tbody>
-          </table>
+        <div>
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">License / Access Key *</label>
+          <input type="password" id="login-key" placeholder="Enter your license key..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
         </div>
+
+        <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 rounded-lg text-sm transition mt-2">
+          Agent Login
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-gray-800 text-center">
+        <p class="text-[11px] text-gray-500">Device Lock & 7-Day Activity Monitor Active</p>
       </div>
     </div>
+  </div>
 
-    <!-- ========================================== -->
-    <!-- SECTION 2: UPLOAD REELS (TASK)             -->
-    <!-- ========================================== -->
-    <div id="upload-section" class="tab-content hidden space-y-6">
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
-        <h2 class="text-base font-bold text-white mb-1">Upload New Reel (MP4 Format Only)</h2>
-        <p class="text-xs text-gray-400 mb-6">Requirements: Minimum 1080p Quality • Minimum 15 Seconds • Max 20 Reels/Day</p>
+  <!-- ========================================== -->
+  <!-- 2. AGENT DASHBOARD (AFTER LOGIN)           -->
+  <!-- ========================================== -->
+  <div id="dashboard-screen" class="hidden min-h-screen flex flex-col md:flex-row">
 
-        <form onsubmit="handleReelUpload(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs font-medium text-gray-300 mb-1.5">1. Select Video File (MP4 Only, Min 15s, Max 60s, Min 1080p) *</label>
-            <input type="file" id="reel-video-input" accept="video/mp4" required class="w-full text-xs text-gray-300 bg-[#0b0f19] border border-gray-700 rounded-lg p-2.5" />
-          </div>
+    <!-- Sidebar Navigation -->
+    <aside class="w-full md:w-64 bg-[#0f1523] border-b md:border-b-0 md:border-r border-gray-800 flex flex-col justify-between shrink-0">
+      <div class="p-4">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-2 mb-6 px-2">
+          <span class="text-amber-400 text-xl">⚡</span>
+          <span class="text-xl font-bold text-amber-400 tracking-tight">CreatorSink</span>
+        </div>
 
-          <div>
-            <label class="block text-xs font-medium text-gray-300 mb-1.5">2. Upload Custom Thumbnail (JPG/PNG) *</label>
-            <input type="file" id="reel-thumb-input" accept="image/png, image/jpeg" required class="w-full text-xs text-gray-300 bg-[#0b0f19] border border-gray-700 rounded-lg p-2.5" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-gray-300 mb-1.5">3. Video Title *</label>
-            <input type="text" id="reel-title-input" placeholder="Enter catchy title for the reel..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-gray-300 mb-1.5">4. Topic / Category *</label>
-            <input type="text" id="reel-topic-input" placeholder="e.g., Finance, Geopolitics, Trading, Tech..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-gray-300 mb-1.5">5. Video Description *</label>
-            <textarea id="reel-desc-input" rows="3" placeholder="Write a brief description..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400"></textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-gray-300 mb-1.5">6. Hashtags (Minimum 5 Hashtags Required) *</label>
-            <input type="text" id="reel-tags-input" placeholder="#finance #trading #news #viral #money" required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
-            <p class="text-[11px] text-gray-500 mt-1">Separate hashtags with spaces (e.g., #tag1 #tag2 #tag3 #tag4 #tag5)</p>
-          </div>
-
-          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 rounded-lg text-sm transition">
-            Submit Reel for Admin Approval
+        <!-- Navigation Links -->
+        <nav class="space-y-2">
+          <button onclick="showSection('overview-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/40 font-medium text-sm transition">
+            Overview & Tracker
           </button>
-        </form>
-      </div>
-    </div>
 
-    <!-- ========================================== -->
-    <!-- SECTION 3: REFER & EARN                    -->
-    <!-- ========================================== -->
-    <div id="refer-section" class="tab-content hidden space-y-6">
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-base font-bold text-white">Agent Referral Program</h2>
-          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400">₹499 Per Verified Agent</span>
-        </div>
-        <p class="text-xs text-gray-400 mb-4">Share your unique referral link below. When a new agent joins using your link and activates their license, ₹499 will be added directly to your Referral Wallet. Minimum 3 approved referrals required for withdrawal.</p>
-
-        <label class="block text-xs font-medium text-gray-300 mb-1.5">Your Unique Referral Link:</label>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input type="text" id="ref-link-input" readonly value="https://creatorsink.in/register?ref=KISHAN499" class="flex-1 text-xs font-mono text-amber-400 bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5" />
-          <button onclick="copyRefLink()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-lg text-xs transition">
-            Copy Link
+          <button onclick="showSection('upload-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white font-medium text-sm transition">
+            Upload Reels (Task)
           </button>
+
+          <button onclick="showSection('refer-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white font-medium text-sm transition">
+            Refer & Earn
+          </button>
+
+          <button onclick="showSection('terms-section', this)" class="nav-btn w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white font-medium text-sm transition">
+            Terms & Conditions
+          </button>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-gray-800 hidden md:block">
+        <p class="text-xs text-gray-500">CreatorSink Agent Portal v1.2</p>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+      
+      <!-- Top Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold text-white">Welcome back, <span id="user-display-email">kishansuval@gmail.com</span></h1>
+          <p class="text-xs text-gray-400 mt-0.5">Session Verified • Device Locked • 7-Day Activity Monitor Active</p>
+        </div>
+        <button onclick="handleSignOut()" class="self-start sm:self-auto px-4 py-2 bg-[#161e31] hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/40 border border-gray-700 rounded-lg text-xs font-medium text-gray-300 transition">
+          Sign Out
+        </button>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <!-- Daily Task Target -->
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">DAILY TASK TARGET</p>
+          <p class="text-2xl font-bold text-blue-400">20 Reels / Day</p>
+          <p class="text-xs text-gray-400 mt-1">Min 15s • Max 60s (1080p)</p>
+        </div>
+
+        <!-- Completed Today -->
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">COMPLETED TODAY</p>
+          <p id="completed-today-count" class="text-2xl font-bold text-white">01</p>
+          <p class="text-xs text-emerald-400 mt-1">Submitted for review</p>
+        </div>
+
+        <!-- License Status -->
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">LICENSE STATUS</p>
+          <p class="text-2xl font-bold text-emerald-400">Active</p>
+          <p class="text-xs text-gray-400 mt-1">Key Validated</p>
+        </div>
+
+        <!-- Inactivity Threshold -->
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">INACTIVITY THRESHOLD</p>
+          <p class="text-2xl font-bold text-emerald-400">7 Days</p>
+          <p class="text-xs text-emerald-400 mt-1">Safe</p>
+        </div>
+
+        <!-- Reels Earnings -->
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">REELS EARNINGS (₹60/REEL)</p>
+          <p class="text-2xl font-bold text-emerald-400">₹60</p>
+          <p class="text-xs text-gray-400 mt-1">1 Approved Reels (30-Day Payout)</p>
+        </div>
+
+        <!-- Referral Earnings -->
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">REFERRAL EARNINGS (₹499)</p>
+          <p class="text-2xl font-bold text-amber-400">₹0</p>
+          <p class="text-xs text-gray-400 mt-1">0 Active Referrals (Min 3 to Withdraw)</p>
         </div>
       </div>
 
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
-        <h3 class="text-sm font-bold text-white mb-4">Referral Payout Summary</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="border-b border-gray-800 text-[11px] uppercase text-gray-400">
-                <th class="py-3 px-3">Total Referrals</th>
-                <th class="py-3 px-3">Rate Per Referral</th>
-                <th class="py-3 px-3">Total Referral Income</th>
-                <th class="py-3 px-3">Withdrawal Eligibility</th>
-              </tr>
-            </thead>
-            <tbody class="text-sm">
-              <tr>
-                <td id="ref-table-count" class="py-3.5 px-3 font-medium text-white">0 Agents</td>
-                <td class="py-3.5 px-3 text-gray-300">₹499</td>
-                <td id="ref-table-income" class="py-3.5 px-3 font-bold text-amber-400">₹0</td>
-                <td id="ref-eligibility-status" class="py-3.5 px-3 text-xs text-red-400">Locked (Need 3 Referrals)</td>
-              </tr>
-            </tbody>
-          </table>
+      <!-- ========================================== -->
+      <!-- SECTION 1: OVERVIEW & TRACKER              -->
+      <!-- ========================================== -->
+      <div id="overview-section" class="tab-content space-y-6">
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h2 class="text-base font-bold text-white">Agent Reel Submission & Approval Tracker</h2>
+            <span class="text-xs text-gray-400">₹60 credited upon Admin Approval</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-800 text-[11px] uppercase text-gray-400">
+                  <th class="py-3 px-3">Reel ID</th>
+                  <th class="py-3 px-3">Title & Topic</th>
+                  <th class="py-3 px-3">Duration</th>
+                  <th class="py-3 px-3">Admin Status</th>
+                  <th class="py-3 px-3">Earning</th>
+                </tr>
+              </thead>
+              <tbody id="reels-table-body" class="divide-y divide-gray-800/60 text-sm">
+                <tr>
+                  <td class="py-3.5 px-3 font-mono text-xs text-gray-300">#RL-103</td>
+                  <td class="py-3.5 px-3">
+                    <p class="font-medium text-white">Hello</p>
+                    <p class="text-xs text-gray-400">Crazy</p>
+                  </td>
+                  <td class="py-3.5 px-3 text-gray-300">15s</td>
+                  <td class="py-3.5 px-3">
+                    <span class="px-2.5 py-1 rounded text-xs font-medium bg-amber-500/20 text-amber-400">Pending</span>
+                  </td>
+                  <td class="py-3.5 px-3 text-gray-400">₹0 (Pending)</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-3 font-mono text-xs text-gray-300">#RL-101</td>
+                  <td class="py-3.5 px-3">
+                    <p class="font-medium text-white">Gold Market Liquidity Setup</p>
+                    <p class="text-xs text-gray-400">Trading</p>
+                  </td>
+                  <td class="py-3.5 px-3 text-gray-300">42s</td>
+                  <td class="py-3.5 px-3">
+                    <span class="px-2.5 py-1 rounded text-xs font-medium bg-emerald-500/20 text-emerald-400">Approved</span>
+                  </td>
+                  <td class="py-3.5 px-3 text-emerald-400 font-medium">+₹60</td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-3 font-mono text-xs text-gray-300">#RL-102</td>
+                  <td class="py-3.5 px-3">
+                    <p class="font-medium text-white">Global Economy Update</p>
+                    <p class="text-xs text-gray-400">Finance</p>
+                  </td>
+                  <td class="py-3.5 px-3 text-gray-300">55s</td>
+                  <td class="py-3.5 px-3">
+                    <span class="px-2.5 py-1 rounded text-xs font-medium bg-amber-500/20 text-amber-400">Pending</span>
+                  </td>
+                  <td class="py-3.5 px-3 text-gray-400">₹0 (Pending)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- ========================================== -->
-    <!-- SECTION 4: TERMS & CONDITIONS              -->
-    <!-- ========================================== -->
-    <div id="terms-section" class="tab-content hidden space-y-6">
-      <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
-        <h2 class="text-xl font-bold text-white mb-1">Terms & Conditions</h2>
-        <p class="text-xs text-gray-400 mb-6">Please follow all mandatory guidelines below to keep your license active and receive timely payouts.</p>
+      <!-- ========================================== -->
+      <!-- SECTION 2: UPLOAD REELS (TASK)             -->
+      <!-- ========================================== -->
+      <div id="upload-section" class="tab-content hidden space-y-6">
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
+          <h2 class="text-base font-bold text-white mb-1">Upload New Reel (MP4 Format Only)</h2>
+          <p class="text-xs text-gray-400 mb-6">Requirements: Minimum 1080p Quality • Minimum 15 Seconds • Max 20 Reels/Day</p>
 
-        <div class="space-y-4 text-sm text-gray-300">
-          
-          <!-- Rule 1 -->
-          <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
-            <h3 class="text-amber-400 font-bold text-sm mb-1">1. Daily Reels Upload Limit (Maximum 20 Reels / Day)</h3>
-            <p class="text-xs text-gray-300 leading-relaxed">
-              Every agent is permitted to upload a <strong>maximum of 20 Reels per day</strong>. Uploading more than 20 reels in a single 24-hour cycle is strictly prohibited.
-            </p>
-          </div>
+          <form onsubmit="handleReelUpload(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">1. Select Video File (MP4 Only, Min 15s, Max 60s, Min 1080p) *</label>
+              <input type="file" id="reel-video-input" accept="video/mp4" required class="w-full text-xs text-gray-300 bg-[#0b0f19] border border-gray-700 rounded-lg p-2.5" />
+            </div>
 
-          <!-- Rule 2 -->
-          <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
-            <h3 class="text-amber-400 font-bold text-sm mb-1">2. Video Quality & Minimum Duration</h3>
-            <ul class="list-disc list-inside text-xs text-gray-300 space-y-1.5 leading-relaxed">
-              <li><strong>Minimum Video Quality:</strong> All uploaded reels must be in at least <strong>1080p (Full HD)</strong> resolution. Low-resolution or blurry videos will be rejected.</li>
-              <li><strong>Minimum Video Duration:</strong> Every reel must be at least <strong>15 seconds</strong> long (Maximum 60 seconds, MP4 format only).</li>
-            </ul>
-          </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">2. Upload Custom Thumbnail (JPG/PNG) *</label>
+              <input type="file" id="reel-thumb-input" accept="image/png, image/jpeg" required class="w-full text-xs text-gray-300 bg-[#0b0f19] border border-gray-700 rounded-lg p-2.5" />
+            </div>
 
-          <!-- Rule 3 -->
-          <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
-            <h3 class="text-red-400 font-bold text-sm mb-1">3. 7-Day Inactivity Limit (License Suspension Policy)</h3>
-            <p class="text-xs text-gray-300 leading-relaxed">
-              Agents cannot remain inactive for more than <strong>7 consecutive days</strong>. Taking more than 7 days off without uploading valid reels will automatically suspend your agent license.
-            </p>
-          </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">3. Video Title *</label>
+              <input type="text" id="reel-title-input" placeholder="Enter catchy title for the reel..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
+            </div>
 
-          <!-- Rule 4 -->
-          <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
-            <h3 class="text-emerald-400 font-bold text-sm mb-1">4. Reels Earnings & 30-Day Monthly Payout Cycle</h3>
-            <p class="text-xs text-gray-300 leading-relaxed">
-              Your approved reels earnings (₹60 per approved reel) will be accumulated in your wallet and paid out together in a single settlement after every <strong>30 days (1 month)</strong> of work.
-            </p>
-          </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">4. Topic / Category *</label>
+              <input type="text" id="reel-topic-input" placeholder="e.g., Finance, Geopolitics, Trading, Tech..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
+            </div>
 
-          <!-- Rule 5 -->
-          <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
-            <h3 class="text-emerald-400 font-bold text-sm mb-1">5. Referral Earnings & Minimum 3-Referral Withdrawal Rule</h3>
-            <p class="text-xs text-gray-300 leading-relaxed">
-              You earn <strong>₹499</strong> for every new agent who joins via your referral link and gets approved. Referral earnings can be withdrawn only after a <strong>minimum of 3 referrals are approved</strong>.
-            </p>
-          </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">5. Video Description *</label>
+              <textarea id="reel-desc-input" rows="3" placeholder="Write a brief description..." required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400"></textarea>
+            </div>
 
+            <div>
+              <label class="block text-xs font-medium text-gray-300 mb-1.5">6. Hashtags (Minimum 5 Hashtags Required) *</label>
+              <input type="text" id="reel-tags-input" placeholder="#finance #trading #news #viral #money" required class="w-full text-sm text-white bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-amber-400" />
+              <p class="text-[11px] text-gray-500 mt-1">Separate hashtags with spaces (e.g., #tag1 #tag2 #tag3 #tag4 #tag5)</p>
+            </div>
+
+            <button type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-black font-bold py-3 rounded-lg text-sm transition">
+              Submit Reel for Admin Approval
+            </button>
+          </form>
         </div>
       </div>
-    </div>
 
-  </main>
+      <!-- ========================================== -->
+      <!-- SECTION 3: REFER & EARN                    -->
+      <!-- ========================================== -->
+      <div id="refer-section" class="tab-content hidden space-y-6">
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-white">Agent Referral Program</h2>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-400">₹499 Per Verified Agent</span>
+          </div>
+          <p class="text-xs text-gray-400 mb-4">Share your unique referral link below. When a new agent joins using your link and activates their license, ₹499 will be added directly to your Referral Wallet. Minimum 3 approved referrals required for withdrawal.</p>
 
-  <!-- Interactive Dashboard Logic -->
+          <label class="block text-xs font-medium text-gray-300 mb-1.5">Your Unique Referral Link:</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" id="ref-link-input" readonly value="https://creatorsink.in/register?ref=KISHAN499" class="flex-1 text-xs font-mono text-amber-400 bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5" />
+            <button onclick="copyRefLink()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-black font-bold rounded-lg text-xs transition">
+              Copy Link
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
+          <h3 class="text-sm font-bold text-white mb-4">Referral Payout Summary</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-gray-800 text-[11px] uppercase text-gray-400">
+                  <th class="py-3 px-3">Total Referrals</th>
+                  <th class="py-3 px-3">Rate Per Referral</th>
+                  <th class="py-3 px-3">Total Referral Income</th>
+                  <th class="py-3 px-3">Withdrawal Eligibility</th>
+                </tr>
+              </thead>
+              <tbody class="text-sm">
+                <tr>
+                  <td class="py-3.5 px-3 font-medium text-white">0 Agents</td>
+                  <td class="py-3.5 px-3 text-gray-300">₹499</td>
+                  <td class="py-3.5 px-3 font-bold text-amber-400">₹0</td>
+                  <td class="py-3.5 px-3 text-xs text-red-400">Locked (Need 3 Referrals)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- SECTION 4: TERMS & CONDITIONS              -->
+      <!-- ========================================== -->
+      <div id="terms-section" class="tab-content hidden space-y-6">
+        <div class="bg-[#111827] border border-gray-800 rounded-xl p-6">
+          <h2 class="text-xl font-bold text-white mb-1">Terms & Conditions</h2>
+          <p class="text-xs text-gray-400 mb-6">Please follow all mandatory guidelines below to keep your license active and receive timely payouts.</p>
+
+          <div class="space-y-4 text-sm text-gray-300">
+            
+            <!-- Rule 1 -->
+            <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
+              <h3 class="text-amber-400 font-bold text-sm mb-1">1. Daily Reels Upload Limit (Maximum 20 Reels / Day)</h3>
+              <p class="text-xs text-gray-300 leading-relaxed">
+                Every agent is permitted to upload a <strong>maximum of 20 Reels per day</strong>. Uploading more than 20 reels in a single 24-hour cycle is strictly prohibited.
+              </p>
+            </div>
+
+            <!-- Rule 2 -->
+            <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
+              <h3 class="text-amber-400 font-bold text-sm mb-1">2. Video Quality & Minimum Duration</h3>
+              <ul class="list-disc list-inside text-xs text-gray-300 space-y-1.5 leading-relaxed">
+                <li><strong>Minimum Video Quality:</strong> All uploaded reels must be in at least <strong>1080p (Full HD)</strong> resolution. Low-resolution or blurry videos will be rejected.</li>
+                <li><strong>Minimum Video Duration:</strong> Every reel must be at least <strong>15 seconds</strong> long (Maximum 60 seconds, MP4 format only).</li>
+              </ul>
+            </div>
+
+            <!-- Rule 3 -->
+            <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
+              <h3 class="text-red-400 font-bold text-sm mb-1">3. 7-Day Inactivity Limit (License Suspension Policy)</h3>
+              <p class="text-xs text-gray-300 leading-relaxed">
+                Agents cannot remain inactive for more than <strong>7 consecutive days</strong>. Taking more than 7 days off without uploading valid reels will automatically suspend your agent license.
+              </p>
+            </div>
+
+            <!-- Rule 4 -->
+            <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
+              <h3 class="text-emerald-400 font-bold text-sm mb-1">4. Reels Earnings & 30-Day Monthly Payout Cycle</h3>
+              <p class="text-xs text-gray-300 leading-relaxed">
+                Your approved reels earnings (₹60 per approved reel) will be accumulated in your wallet and paid out together in a single settlement after every <strong>30 days (1 month)</strong> of work.
+              </p>
+            </div>
+
+            <!-- Rule 5 -->
+            <div class="bg-[#0b0f19] border border-gray-800 rounded-lg p-4">
+              <h3 class="text-emerald-400 font-bold text-sm mb-1">5. Referral Earnings & Minimum 3-Referral Withdrawal Rule</h3>
+              <p class="text-xs text-gray-300 leading-relaxed">
+                You earn <strong>₹499</strong> for every new agent who joins via your referral link and gets approved. Referral earnings can be withdrawn only after a <strong>minimum of 3 referrals are approved</strong>.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Interactive Logic -->
   <script>
-    let approvedReelsCount = 1;
     let completedToday = 1;
-    let activeReferrals = 0;
     let reelCounter = 104;
 
+    // Check saved session on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedEmail = localStorage.getItem('creatorsink_agent_email');
+      if (savedEmail) {
+        document.getElementById('user-display-email').innerText = savedEmail;
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('dashboard-screen').classList.remove('hidden');
+      }
+    });
+
+    // Agent Login Handler
+    function handleAgentLogin(event) {
+      event.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const key = document.getElementById('login-key').value.trim();
+
+      if (!email || !key) return;
+
+      localStorage.setItem('creatorsink_agent_email', email);
+      document.getElementById('user-display-email').innerText = email;
+
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('dashboard-screen').classList.remove('hidden');
+    }
+
+    // Sign Out Handler (Returns to Agent Login Screen)
+    function handleSignOut() {
+      localStorage.removeItem('creatorsink_agent_email');
+      document.getElementById('login-key').value = '';
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    // Tab Navigation
     function showSection(sectionId, btnElement) {
       document.querySelectorAll('.tab-content').forEach(section => {
         section.classList.add('hidden');
@@ -360,6 +431,7 @@
       }
     }
 
+    // Reel Upload Handler
     function handleReelUpload(event) {
       event.preventDefault();
 
@@ -390,9 +462,9 @@
         </td>
         <td class="py-3.5 px-3 text-gray-300">25s</td>
         <td class="py-3.5 px-3">
-          <span class="status-badge px-2.5 py-1 rounded text-xs font-medium bg-amber-500/20 text-amber-400">Pending</span>
+          <span class="px-2.5 py-1 rounded text-xs font-medium bg-amber-500/20 text-amber-400">Pending</span>
         </td>
-        <td class="py-3.5 px-3 earning-cell text-gray-400">₹0 (Pending)</td>
+        <td class="py-3.5 px-3 text-gray-400">₹0 (Pending)</td>
       `;
       tbody.prepend(newRow);
 
@@ -401,6 +473,7 @@
       showSection('overview-section', document.querySelectorAll('.nav-btn')[0]);
     }
 
+    // Copy Referral Link
     function copyRefLink() {
       const linkInput = document.getElementById('ref-link-input');
       linkInput.select();

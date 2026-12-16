@@ -3,107 +3,322 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Creator Sink - Agent Portal</title>
+  <title>Creator Sink • Agent Portal</title>
+
+  <!-- Google Fonts: Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
 
   <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #121212;
-      color: #fff;
+      min-height: 100vh;
+      background: #090a0f;
+      color: #ffffff;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 100vh;
-      margin: 0;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
     }
-    .box {
-      background: #1e1e1e;
-      padding: 25px;
-      border-radius: 10px;
-      width: 90%;
-      max-width: 360px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+
+    /* Animated Ambient Glowing Orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      animation: float 8s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: rgba(255, 138, 0, 0.35);
+      top: -60px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 350px;
+      height: 350px;
+      background: rgba(138, 43, 226, 0.3);
+      bottom: -80px;
+      right: -80px;
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 40px) scale(1.1); }
+    }
+
+    /* Glassmorphism Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 32px 26px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Brand Header */
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .brand-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #ff9800;
+      background: rgba(255, 152, 0, 0.12);
+      border: 1px solid rgba(255, 152, 0, 0.3);
+      border-radius: 50px;
+      margin-bottom: 10px;
+    }
+    .brand h2 {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ffffff 0%, #ffb74d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    /* Input Fields */
+    .input-group {
+      margin-bottom: 14px;
+      position: relative;
+    }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+      margin-left: 4px;
     }
     input {
       width: 100%;
-      padding: 12px;
-      margin: 10px 0;
-      border-radius: 5px;
-      border: 1px solid #333;
-      background: #2c2c2c;
-      color: #fff;
-      box-sizing: border-box;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 17, 26, 0.65);
+      color: #ffffff;
       font-size: 14px;
+      outline: none;
+      transition: all 0.3s ease;
     }
-    button.main-btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      border-radius: 5px;
-      border: none;
-      background: #ff9800;
-      color: #000;
-      font-weight: bold;
-      font-size: 15px;
+    input::placeholder {
+      color: #6b7280;
+    }
+    input:focus {
+      border-color: #ff9800;
+      background: rgba(15, 17, 26, 0.9);
+      box-shadow: 0 0 15px rgba(255, 152, 0, 0.25);
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
       cursor: pointer;
     }
-    button.main-btn:hover {
-      background: #e68a00;
+
+    /* Two Column Grid for Phone & City */
+    .row-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
+
+    /* Gradient Action Button */
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(255, 111, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(255, 111, 0, 0.5);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px;
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.05);
+      color: #d1d5db;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    /* Toggle Mode Button */
     .toggle-btn {
       background: transparent;
       border: none;
-      color: #ff9800;
+      color: #ffb74d;
       cursor: pointer;
       display: block;
       width: 100%;
-      margin-top: 15px;
+      margin-top: 18px;
       padding: 8px;
-      font-size: 14px;
-      text-align: center;
-    }
-    .hidden {
-      display: none;
-    }
-    #msg, #keyMsg {
-      color: #ff5252;
       font-size: 13px;
-      margin-top: 12px;
+      font-weight: 500;
       text-align: center;
+      transition: 0.2s;
+    }
+    .toggle-btn:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* Status Messages */
+    .status-msg {
+      font-size: 13px;
+      margin-top: 14px;
+      text-align: center;
+      min-height: 18px;
+      font-weight: 500;
+    }
+
+    /* Dashboard Badge */
+    .success-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.4));
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 0 25px rgba(16, 185, 129, 0.3);
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
 
-  <!-- Step 1: Email & Password Box -->
-  <div class="box" id="authBox">
-    <h2 id="formTitle" style="text-align:center;">Agent Login</h2>
-    <input type="email" id="email" placeholder="Email ID डालें" required>
-    <input type="password" id="password" placeholder="Password डालें" required>
-    <button type="button" class="main-btn" onclick="handleAuth()" id="authBtn">Login</button>
+  <!-- Background Glowing Effects -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Step 1: Login & Sign Up Card -->
+  <div class="card" id="authBox">
+    <div class="brand">
+      <span class="brand-badge">Creator Sink</span>
+      <h2 id="formTitle">Agent Login</h2>
+      <p id="formSubtitle">अपने डैशबोर्ड में प्रवेश करने के लिए लॉग इन करें</p>
+    </div>
+
+    <!-- Sign Up Extra Fields -->
+    <div id="signupFields" class="hidden">
+      <div class="input-group">
+        <input type="text" id="name" placeholder="पूरा नाम (Full Name)">
+      </div>
+      <div class="input-group">
+        <label for="dob">जन्मतिथि (Birth Date)</label>
+        <input type="date" id="dob">
+      </div>
+      <div class="row-grid">
+        <div class="input-group">
+          <input type="tel" id="phone" placeholder="फ़ोन नंबर">
+        </div>
+        <div class="input-group">
+          <input type="text" id="city" placeholder="शहर (City)">
+        </div>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <input type="email" id="email" placeholder="Email ID डालें" required>
+    </div>
+    <div class="input-group">
+      <input type="password" id="password" placeholder="Password डालें" required>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="handleAuth()" id="authBtn">Login Now →</button>
     <button type="button" class="toggle-btn" onclick="toggleMode()" id="toggleText">नया अकाउंट बनाना है? Sign Up करें</button>
-    <div id="msg"></div>
+    <div class="status-msg" id="msg"></div>
   </div>
 
-  <!-- Step 2: Secret Key Box (Hidden initially) -->
-  <div class="box hidden" id="keyBox">
-    <h2 style="text-align:center;">Secret Key डालें</h2>
-    <p style="font-size:13px; color:#aaa; text-align:center;">Admin से मिली हुई Secret Key यहाँ दर्ज करें</p>
-    <input type="text" id="secretKey" placeholder="Secret Key डालें">
-    <button type="button" class="main-btn" onclick="verifyKey()">Verify & Enter</button>
-    <button type="button" onclick="logout()" style="background:#444; color:#fff; width:100%; padding:10px; margin-top:10px; border:none; border-radius:5px; cursor:pointer;">Logout</button>
-    <div id="keyMsg"></div>
+  <!-- Step 2: Secret Key Verification Card -->
+  <div class="card hidden" id="keyBox">
+    <div class="brand">
+      <span class="brand-badge">Security Check</span>
+      <h2>Secret Key डालें</h2>
+      <p>Admin से मिली हुई Secret Key यहाँ वेरीफाई करें</p>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="secretKey" placeholder="यहाँ Secret Key पेस्ट करें">
+    </div>
+
+    <button type="button" class="btn-primary" onclick="verifyKey()">Verify & Enter →</button>
+    <button type="button" class="btn-secondary" onclick="logout()">← वापस लॉगिन पर जाएं</button>
+    <div class="status-msg" id="keyMsg"></div>
   </div>
 
-  <!-- Step 3: Dashboard (Hidden initially) -->
-  <div class="box hidden" id="dashboardBox" style="text-align:center;">
-    <h2>स्वागत है! 🎉</h2>
-    <p>आपका एक्सेस वेरीफाई हो गया है।</p>
-    <button type="button" onclick="logout()" style="background:#d32f2f; color:#fff; width:100%; padding:10px; margin-top:15px; border:none; border-radius:5px; cursor:pointer;">Logout</button>
+  <!-- Step 3: Verified Dashboard Card -->
+  <div class="card hidden" id="dashboardBox" style="text-align:center;">
+    <div class="success-icon">✓</div>
+    <div class="brand" style="margin-bottom: 18px;">
+      <span class="brand-badge" style="color:#34d399; border-color:rgba(52,211,153,0.4); background:rgba(52,211,153,0.1);">Verified Access</span>
+      <h2 id="welcomeUser">स्वागत है!</h2>
+      <p>आपका एजेंट पोर्टल सफलतापूर्वक अनलॉक हो गया है।</p>
+    </div>
+    <button type="button" class="btn-primary" style="background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%); box-shadow: 0 10px 25px rgba(239, 68, 68, 0.3);" onclick="logout()">Logout</button>
   </div>
 
   <script>
@@ -123,12 +338,25 @@
     const db = firebase.firestore();
 
     let isLogin = true;
+    let currentUserName = "";
 
     function toggleMode() {
       isLogin = !isLogin;
-      document.getElementById('formTitle').innerText = isLogin ? 'Agent Login' : 'Agent Sign Up';
-      document.getElementById('authBtn').innerText = isLogin ? 'Login' : 'Sign Up';
-      document.getElementById('toggleText').innerText = isLogin ? 'नया अकाउंट बनाना है? Sign Up करें' : 'पहले से अकाउंट है? Login करें';
+      document.getElementById('formTitle').innerText = isLogin ? 'Agent Login' : 'Create Account';
+      document.getElementById('formSubtitle').innerText = isLogin
+        ? 'अपने डैशबोर्ड में प्रवेश करने के लिए लॉग इन करें'
+        : 'नया एजेंट अकाउंट बनाने के लिए अपनी जानकारी भरें';
+      document.getElementById('authBtn').innerText = isLogin ? 'Login Now →' : 'Create Account →';
+      document.getElementById('toggleText').innerText = isLogin
+        ? 'नया अकाउंट बनाना है? Sign Up करें'
+        : 'पहले से अकाउंट है? Login करें';
+
+      const signupFields = document.getElementById('signupFields');
+      if (isLogin) {
+        signupFields.classList.add('hidden');
+      } else {
+        signupFields.classList.remove('hidden');
+      }
       document.getElementById('msg').innerText = '';
     }
 
@@ -138,49 +366,67 @@
       const msg = document.getElementById('msg');
 
       if (!email || !password) {
+        msg.style.color = "#ff5252";
         msg.innerText = "कृपया ईमेल और पासवर्ड दोनों भरें।";
         return;
       }
 
-      msg.style.color = "#ff9800";
-      msg.innerText = "प्रोसेस हो रहा है...";
+      msg.style.color = "#ffb74d";
+      msg.innerText = "कृपया प्रतीक्षा करें...";
 
       try {
         if (isLogin) {
-          // Login: Firestore के 'users' कलेक्शन से चेक करें
+          // Login Check
           const userDoc = await db.collection('users').doc(email).get();
 
           if (!userDoc.exists) {
             msg.style.color = "#ff5252";
-            msg.innerText = "ईमेल आईडी नहीं मिली। कृपया Sign Up करें।";
+            msg.innerText = "ईमेल आईडी नहीं मिली। कृपया पहले Sign Up करें।";
             return;
           }
 
-          if (userDoc.data().password === password) {
+          const userData = userDoc.data();
+          if (userData.password === password) {
+            currentUserName = userData.name || "Agent";
             msg.innerText = "";
             showKeyScreen();
           } else {
             msg.style.color = "#ff5252";
-            msg.innerText = "गलत पासवर्ड!";
+            msg.innerText = "गलत पासवर्ड! कृपया पुनः प्रयास करें।";
           }
         } else {
-          // Sign Up: सीधे Firestore के 'users' कलेक्शन में सेव करें
+          // Sign Up Save
+          const name = document.getElementById('name').value.trim();
+          const dob = document.getElementById('dob').value;
+          const phone = document.getElementById('phone').value.trim();
+          const city = document.getElementById('city').value.trim();
+
+          if (!name || !dob || !phone || !city) {
+            msg.style.color = "#ff5252";
+            msg.innerText = "कृपया नाम, जन्मतिथि, फ़ोन नंबर और शहर सभी भरें।";
+            return;
+          }
+
           const userDoc = await db.collection('users').doc(email).get();
 
           if (userDoc.exists) {
             msg.style.color = "#ff5252";
-            msg.innerText = "यह ईमेल पहले से रजिस्टर्ड है। Login करें।";
+            msg.innerText = "यह ईमेल पहले से रजिस्टर्ड है। कृपया Login करें।";
             return;
           }
 
           await db.collection('users').doc(email).set({
             email: email,
             password: password,
+            name: name,
+            dob: dob,
+            phone: phone,
+            city: city,
             createdAt: new Date().toISOString()
           });
 
           toggleMode();
-          msg.style.color = "#4caf50";
+          msg.style.color = "#34d399";
           msg.innerText = "अकाउंट बन गया! अब उसी Email और Password से Login करें।";
         }
       } catch (error) {
@@ -199,20 +445,27 @@
       const keyMsg = document.getElementById('keyMsg');
 
       if (!enteredKey) {
-        keyMsg.innerText = "कृपया Secret Key डालें।";
+        keyMsg.style.color = "#ff5252";
+        keyMsg.innerText = "कृपया Secret Key दर्ज करें।";
         return;
       }
+
+      keyMsg.style.color = "#ffb74d";
+      keyMsg.innerText = "वेरीफाई हो रहा है...";
 
       try {
         const doc = await db.collection('keys').doc(enteredKey).get();
 
         if (doc.exists && doc.data().active === true) {
+          document.getElementById('welcomeUser').innerText = "स्वागत है, " + currentUserName + "!";
           document.getElementById('keyBox').classList.add('hidden');
           document.getElementById('dashboardBox').classList.remove('hidden');
         } else {
+          keyMsg.style.color = "#ff5252";
           keyMsg.innerText = "गलत या एक्सपायर हो चुकी Secret Key!";
         }
       } catch (error) {
+        keyMsg.style.color = "#ff5252";
         keyMsg.innerText = "एरर: " + error.message;
       }
     }

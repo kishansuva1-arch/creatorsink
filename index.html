@@ -1,581 +1,726 @@
-यहाँ Creator Sink का पूरा अपडेटेड index.html कोड है।
-इसमें आपकी सभी डिमांड्स और डिस्कस किए गए रूल्स शामिल कर दिए गए हैं:
- * रियलिस्टिक कॉर्पोरेट होम पेज (Split Layout): ऊपर नेविगेशन बार (Home, About Us, Instagram, YouTube), बाईं तरफ कंपनी की जानकारी/स्टेटस, और दाईं तरफ कॉम्पैक्ट Login / Sign Up कार्ड।
- * Terms & Conditions स्क्रीन (Login के तुरंत बाद): दो ज़रूरी चेकबॉक्स—पहला गोपनीयता, सिंगल-डिवाइस नियम और 7-दिन इनएक्टिविटी एक्सपायरी के लिए, और दूसरा 1 महीने रेगुलर काम करने पर रिफंडेबल फीस की शर्त के लिए। दोनों टिक करने के बाद ही Secret Key स्क्रीन खुलेगी।
- * Secret Key वेरिफिकेशन + कांटेक्ट निर्देश: Key स्क्रीन पर WhatsApp/Telegram पर रजिस्टर्ड ईमेल भेजकर Key लेने का स्पष्ट निर्देश, और Firestore से 7-दिन की एक्टिविटी व सिंगल-डिवाइस लॉक चेक।
- * रियलिस्टिक एजेंट डैशबोर्ड: वेरिफाई होने के बाद साइडबार, सर्च बार, स्टेटस कार्ड्स और लाइव लीड्स टेबल वाला डार्क-मोड डैशबोर्ड।
-अपनी GitHub की index.html फ़ाइल से पुराना सारा कोड हटाकर इसे पेस्ट करें और Commit changes दबा दें:
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Creator Sink • Digital Media & Agent Portal</title>
-
-  <!-- Google Fonts: Poppins -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Firebase Compat SDKs -->
+  <title>Creator Sink — Enterprise Digital Media & Client Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
-
   <style>
+    :root {
+      --bg-base: #06080d;
+      --bg-surface: #0d111a;
+      --bg-elevated: #141a26;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(245, 158, 11, 0.35);
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-glow: rgba(245, 158, 11, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: 'Poppins', sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
-      min-height: 100vh;
-      background: #08090d;
-      color: #ffffff;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
       overflow-x: hidden;
-      position: relative;
+      background-image: 
+        radial-gradient(circle at 15% 10%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(59, 130, 246, 0.07) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
     }
 
-    /* Ambient Glowing Orbs */
-    .orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(100px);
-      z-index: 0;
-      pointer-events: none;
-    }
-    .orb-1 {
-      width: 360px;
-      height: 360px;
-      background: rgba(255, 138, 0, 0.22);
-      top: -80px;
-      left: -80px;
-    }
-    .orb-2 {
-      width: 400px;
-      height: 400px;
-      background: rgba(124, 58, 237, 0.2);
-      bottom: -100px;
-      right: -80px;
+    h1, h2, h3, h4, .brand-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* ================= TOP NAVBAR ================= */
+    /* ================= NAVBAR ================= */
     .navbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 6%;
-      background: rgba(12, 14, 22, 0.85);
-      backdrop-filter: blur(16px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 100;
+      background: rgba(6, 8, 13, 0.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .logo {
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 24px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 20px;
-      font-weight: 700;
-      color: #fff;
-      text-decoration: none;
+      justify-content: space-between;
     }
-    .logo-icon {
-      width: 34px;
-      height: 34px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #ff9800, #ff5722);
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      color: #fff;
-      font-size: 16px;
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
 
-    .nav-links {
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    .brand-name span {
+      color: var(--accent);
+    }
+
+    .nav-menu {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 32px;
     }
-    .nav-links a {
-      color: #cbd5e1;
+
+    .nav-menu a {
+      color: var(--text-secondary);
       text-decoration: none;
       font-size: 14px;
       font-weight: 500;
-      transition: 0.2s;
-    }
-    .nav-links a:hover {
-      color: #ff9800;
+      transition: color 0.2s;
     }
 
-    .social-pills {
+    .nav-menu a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
       display: flex;
+      align-items: center;
       gap: 10px;
     }
-    .social-pill {
-      padding: 6px 12px;
-      border-radius: 50px;
-      font-size: 12px;
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       text-decoration: none;
-      color: #fff;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      transition: 0.2s;
-    }
-    .social-pill:hover {
-      border-color: #ff9800;
-      background: rgba(255, 152, 0, 0.15);
+      transition: all 0.2s;
     }
 
-    .menu-toggle {
+    .social-btn:hover {
+      border-color: var(--border-highlight);
+      background: var(--bg-elevated);
+    }
+
+    .mobile-menu-btn {
       display: none;
-      background: none;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 20px;
-      padding: 4px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 8px 12px;
       border-radius: 8px;
       cursor: pointer;
     }
 
-    /* ================= HERO SPLIT SECTION ================= */
-    .hero-wrapper {
-      position: relative;
-      z-index: 1;
-      max-width: 1200px;
+    /* ================= HERO SPLIT ================= */
+    .hero {
+      max-width: 1280px;
       margin: 0 auto;
-      padding: 40px 6% 60px;
+      padding: 56px 24px 72px;
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 40px;
-      align-items: center;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 56px;
+      align-items: start;
     }
 
-    .status-pill {
+    .live-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
-      border-radius: 50px;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
       color: #34d399;
       font-size: 12px;
-      font-weight: 500;
-      margin-bottom: 18px;
-    }
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 8px #10b981;
+      font-weight: 600;
+      margin-bottom: 24px;
     }
 
-    .hero-left h1 {
-      font-size: 38px;
-      line-height: 1.25;
-      font-weight: 700;
-      margin-bottom: 16px;
-      background: linear-gradient(135deg, #ffffff 0%, #ffb74d 100%);
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    .hero-content h1 {
+      font-size: 46px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 20px;
+      color: #ffffff;
+    }
+
+    .hero-content h1 span {
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .hero-left p {
-      color: #9ca3af;
-      font-size: 15px;
-      line-height: 1.7;
-      margin-bottom: 26px;
+    .hero-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin-bottom: 36px;
     }
 
-    .stats-row {
+    .metrics-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin-bottom: 30px;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 16px;
-      border-radius: 16px;
-    }
-    .stat-box h3 {
-      font-size: 22px;
-      color: #ff9800;
-      font-weight: 700;
-    }
-    .stat-box span {
-      font-size: 12px;
-      color: #9ca3af;
+      gap: 16px;
+      margin-bottom: 36px;
     }
 
-    .social-showcase {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
+    .metric-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
     }
-    .channel-card {
-      flex: 1;
-      min-width: 180px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 14px 16px;
+
+    .metric-card .val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-card .lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .media-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .media-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
       border-radius: 14px;
       text-decoration: none;
-      color: #fff;
-      transition: 0.25s;
+      color: var(--text-primary);
+      transition: all 0.2s;
     }
-    .channel-card:hover {
-      border-color: #ff9800;
+
+    .media-card:hover {
+      border-color: var(--border-highlight);
       transform: translateY(-2px);
     }
-    .channel-card small {
-      color: #ff9800;
+
+    .media-meta small {
+      display: block;
       font-size: 11px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .channel-card div {
-      font-size: 14px;
+      letter-spacing: 0.8px;
+      color: var(--accent);
       font-weight: 600;
-      margin-top: 2px;
+    }
+
+    .media-meta strong {
+      font-size: 15px;
+      font-weight: 600;
     }
 
     /* ================= COMPACT PORTAL CARD ================= */
-    .portal-card {
-      background: rgba(20, 23, 34, 0.78);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 22px;
-      padding: 28px 24px;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+    .portal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+      position: relative;
     }
 
-    .card-header {
-      text-align: center;
-      margin-bottom: 20px;
+    .portal-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 24px;
+      right: 24px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
     }
-    .card-badge {
+
+    .portal-head {
+      margin-bottom: 24px;
+    }
+
+    .step-tag {
       display: inline-block;
-      padding: 4px 12px;
       font-size: 11px;
       font-weight: 600;
-      color: #ff9800;
-      background: rgba(255, 152, 0, 0.12);
-      border: 1px solid rgba(255, 152, 0, 0.3);
-      border-radius: 50px;
-      margin-bottom: 8px;
-    }
-    .card-header h2 {
-      font-size: 21px;
-      font-weight: 600;
-    }
-    .card-header p {
-      font-size: 12px;
-      color: #9ca3af;
-      margin-top: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
     }
 
-    .input-group {
-      margin-bottom: 12px;
+    .portal-head h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
     }
-    .input-group label {
-      display: block;
-      font-size: 11px;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    input[type="tel"],
-    input[type="date"] {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(10, 12, 18, 0.8);
-      color: #ffffff;
+
+    .portal-head p {
       font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 14px;
       outline: none;
-      transition: 0.25s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus {
-      border-color: #ff9800;
-      box-shadow: 0 0 12px rgba(255, 152, 0, 0.2);
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
     }
-    input[type="date"]::-webkit-calendar-picker-indicator {
+
+    .field input[type="date"]::-webkit-calendar-picker-indicator {
       filter: invert(1);
     }
 
-    .row-grid {
+    .two-col {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 12px;
     }
 
-    /* Terms & Conditions Boxes */
-    .terms-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .agreement-item {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
       border-radius: 12px;
-      padding: 12px;
+      padding: 14px;
       margin-bottom: 12px;
-      font-size: 12px;
-      color: #d1d5db;
-      line-height: 1.5;
     }
-    .checkbox-label {
+
+    .agreement-item label {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
       cursor: pointer;
+      line-height: 1.55;
     }
-    .checkbox-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+
+    .agreement-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
       margin-top: 2px;
-      accent-color: #ff9800;
-      cursor: pointer;
+      accent-color: var(--accent);
       flex-shrink: 0;
+      cursor: pointer;
     }
 
-    .contact-notice {
-      background: rgba(255, 152, 0, 0.1);
-      border: 1px dashed rgba(255, 152, 0, 0.45);
+    .agreement-item strong {
+      color: var(--text-primary);
+    }
+
+    .admin-callout {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.25);
       border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 12px;
+      padding: 14px;
+      font-size: 12.5px;
       color: #fde68a;
-      line-height: 1.5;
+      margin-bottom: 16px;
+      line-height: 1.55;
     }
 
-    .btn-primary {
+    .btn-submit {
       width: 100%;
-      padding: 12px;
-      margin-top: 6px;
-      border-radius: 10px;
-      border: none;
-      background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
       color: #ffffff;
+      border: none;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(255, 111, 0, 0.3);
-      transition: 0.2s;
+      transition: opacity 0.2s, transform 0.15s;
+      margin-top: 6px;
     }
-    .btn-primary:hover {
+
+    .btn-submit:hover {
+      opacity: 0.94;
       transform: translateY(-1px);
-      box-shadow: 0 12px 25px rgba(255, 111, 0, 0.45);
     }
 
-    .btn-secondary {
+    .btn-ghost {
       width: 100%;
-      padding: 10px;
-      margin-top: 8px;
+      padding: 11px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.05);
-      color: #cbd5e1;
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.2s;
     }
 
-    .toggle-btn {
+    .btn-ghost:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .switch-mode {
+      display: block;
+      width: 100%;
       background: none;
       border: none;
-      color: #ffb74d;
-      width: 100%;
-      margin-top: 14px;
+      color: var(--accent);
       font-size: 13px;
+      font-weight: 500;
+      margin-top: 16px;
       cursor: pointer;
       text-align: center;
     }
-    .toggle-btn:hover {
+
+    .switch-mode:hover {
       text-decoration: underline;
     }
 
-    .status-msg {
-      font-size: 12px;
-      margin-top: 12px;
+    .feedback {
+      margin-top: 14px;
+      font-size: 12.5px;
       text-align: center;
       min-height: 18px;
       font-weight: 500;
     }
 
-    /* ================= ABOUT SECTION ================= */
-    .about-section {
-      position: relative;
-      z-index: 1;
-      max-width: 1200px;
-      margin: 0 auto 60px;
-      padding: 0 6%;
+    /* ================= FEATURES / ABOUT SECTION ================= */
+    .section-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      border-top: 1px solid var(--border-subtle);
     }
-    .about-grid {
+
+    .section-header {
+      max-width: 620px;
+      margin-bottom: 40px;
+    }
+
+    .section-header h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .features-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      gap: 24px;
     }
-    .info-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 18px;
-      padding: 22px;
+
+    .feature-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 26px;
     }
-    .info-card h4 {
-      color: #ff9800;
-      font-size: 16px;
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 600;
       margin-bottom: 8px;
     }
-    .info-card p {
-      color: #9ca3af;
+
+    .feature-card p {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
       font-size: 13px;
-      line-height: 1.6;
+      color: var(--text-muted);
     }
 
-    /* ================= REALISTIC AGENT DASHBOARD ================= */
-    .dashboard-container {
-      position: relative;
-      z-index: 10;
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* ================= AGENT CRM DASHBOARD ================= */
+    .crm-layout {
       display: grid;
-      grid-template-columns: 240px 1fr;
+      grid-template-columns: 250px 1fr;
       min-height: 100vh;
-      background: #090b10;
+      background: var(--bg-base);
     }
 
-    .sidebar {
-      background: #0f121b;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    .crm-sidebar {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
       padding: 24px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    .side-menu {
+
+    .crm-nav {
       list-style: none;
       margin-top: 28px;
     }
-    .side-menu li {
+
+    .crm-nav li {
       padding: 11px 14px;
       border-radius: 10px;
-      font-size: 13px;
-      color: #9ca3af;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
       margin-bottom: 6px;
       cursor: pointer;
     }
-    .side-menu li.active {
-      background: rgba(255, 152, 0, 0.15);
-      color: #ff9800;
+
+    .crm-nav li.active {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--accent);
       font-weight: 600;
     }
 
-    .dash-main {
-      padding: 24px 30px;
+    .crm-main {
+      padding: 28px 36px;
       overflow-x: auto;
     }
-    .dash-topbar {
+
+    .crm-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
+      margin-bottom: 28px;
       flex-wrap: wrap;
-      gap: 12px;
-    }
-    .dash-cards {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
       gap: 16px;
-      margin-bottom: 26px;
-    }
-    .d-card {
-      background: #131722;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 18px;
-    }
-    .d-card span {
-      font-size: 12px;
-      color: #9ca3af;
-    }
-    .d-card h3 {
-      font-size: 24px;
-      margin-top: 6px;
-      color: #fff;
     }
 
-    .table-box {
-      background: #131722;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
       padding: 20px;
+    }
+
+    .kpi-box span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .kpi-box h3 {
+      font-size: 26px;
+      margin-top: 6px;
+    }
+
+    .leads-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px;
       overflow-x: auto;
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 13px;
+      margin-top: 16px;
+      font-size: 13.5px;
     }
+
     th, td {
       text-align: left;
-      padding: 12px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border-subtle);
     }
+
     th {
-      color: #9ca3af;
-      font-weight: 500;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
     }
-    .badge {
+
+    .pill {
       padding: 4px 10px;
-      border-radius: 50px;
-      font-size: 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
       font-weight: 600;
     }
-    .badge-new { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
-    .badge-done { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+
+    .pill-blue { background: rgba(59, 130, 246, 0.14); color: #60a5fa; }
+    .pill-amber { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+    .pill-green { background: rgba(16, 185, 129, 0.14); color: #34d399; }
 
     /* ================= RESPONSIVE ================= */
-    @media (max-width: 900px) {
-      .hero-wrapper {
+    @media (max-width: 960px) {
+      .hero {
         grid-template-columns: 1fr;
-        padding-top: 24px;
+        gap: 36px;
+        padding-top: 32px;
       }
-      .about-grid, .dash-cards {
+      .hero-content h1 {
+        font-size: 34px;
+      }
+      .features-grid, .kpi-grid {
         grid-template-columns: 1fr;
       }
-      .dashboard-container {
+      .crm-layout {
         grid-template-columns: 1fr;
       }
-      .sidebar {
+      .crm-sidebar {
         display: none;
       }
-      .nav-links {
+      .nav-menu {
         display: none;
-        flex-direction: column;
         position: absolute;
-        top: 62px;
+        top: 70px;
         left: 0;
-        width: 100%;
-        background: #0f121b;
-        padding: 20px;
-        border-bottom: 1px solid rgba(255,255,255,0.1);
+        right: 0;
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border-subtle);
+        flex-direction: column;
+        padding: 20px 24px;
+        gap: 16px;
+        align-items: flex-start;
       }
-      .nav-links.open {
+      .nav-menu.active {
         display: flex;
       }
-      .menu-toggle {
+      .mobile-menu-btn {
         display: block;
       }
     }
@@ -583,265 +728,324 @@
 </head>
 <body>
 
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
+  <!-- ================= PUBLIC LANDING & PORTAL ================= -->
+  <div id="publicView">
+    <header class="navbar">
+      <div class="nav-inner">
+        <a href="#home" class="brand">
+          <div class="brand-logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <span class="brand-name">Creator<span>Sink</span></span>
+        </a>
 
-  <!-- ================= PUBLIC WEBSITE VIEW ================= -->
-  <div id="publicSite">
-    <!-- Top Navigation Bar -->
-    <nav class="navbar">
-      <a href="#home" class="logo">
-        <div class="logo-icon">CS</div>
-        <span>Creator Sink</span>
-      </a>
+        <button class="mobile-menu-btn" onclick="toggleNav()" aria-label="Menu">☰</button>
 
-      <button class="menu-toggle" onclick="toggleMobileMenu()">☰</button>
-
-      <div class="nav-links" id="navLinks">
-        <a href="#home">Home</a>
-        <a href="#about">About Us</a>
-        <a href="#social">Social Media</a>
-        <div class="social-pills">
-          <a href="https://instagram.com/rain__of_money" target="_blank" class="social-pill">Instagram</a>
-          <a href="https://youtube.com" target="_blank" class="social-pill">YouTube</a>
-        </div>
+        <nav class="nav-menu" id="navMenu">
+          <a href="#home">Home</a>
+          <a href="#about">About Us</a>
+          <a href="#channels">Media Channels</a>
+          <div class="nav-actions">
+            <a href="https://instagram.com/rain__of_money" target="_blank" class="social-btn">Instagram</a>
+            <a href="https://youtube.com" target="_blank" class="social-btn">YouTube</a>
+          </div>
+        </nav>
       </div>
-    </nav>
+    </header>
 
-    <!-- Main Hero Section (Left: Info, Right: Compact Agent Portal) -->
-    <section class="hero-wrapper" id="home">
-      <div class="hero-left">
-        <div class="status-pill">
-          <span class="status-dot"></span>
-          System Active • Remote Agent Onboarding Open
-        </div>
-        <h1>Next-Gen Digital Media & Client Operations Hub</h1>
-        <p>
-          Creator Sink एक आधुनिक डिजिटल मीडिया और क्लाइंट मैनेजमेंट नेटवर्क है। हम अपने आधिकारिक Instagram और YouTube चैनलों के साथ-साथ वेरिफाइड एजेंट्स को एक सुरक्षित वर्क-फ्रॉम-होम डैशबोर्ड प्रदान करते हैं।
-        </p>
-
-        <div class="stats-row">
-          <div class="stat-box">
-            <h3>100%</h3>
-            <span>Remote Workflow</span>
+    <main>
+      <section class="hero" id="home">
+        <div class="hero-content">
+          <div class="live-badge">
+            <span class="pulse-dot"></span>
+            OPERATIONAL STATUS: ACTIVE • ONBOARDING OPEN
           </div>
-          <div class="stat-box">
-            <h3>24/7</h3>
-            <span>Live Cloud Sync</span>
-          </div>
-          <div class="stat-box">
-            <h3>Verified</h3>
-            <span>Key-Based Access</span>
-          </div>
-        </div>
+          <h1>Digital Media Network & <span>Client Operations Hub</span></h1>
+          <p class="hero-desc">
+            Creator Sink manages high-reach digital media properties alongside a structured remote client-support infrastructure. Authorized agents access live workflows through hardware-locked license credentials.
+          </p>
 
-        <div class="social-showcase" id="social">
-          <a href="https://instagram.com/rain__of_money" target="_blank" class="channel-card">
-            <small>Official Instagram</small>
-            <div>@rain__of_money →</div>
-          </a>
-          <a href="https://youtube.com" target="_blank" class="channel-card">
-            <small>Official YouTube</small>
-            <div>Creator Sink Shorts →</div>
-          </a>
-        </div>
-      </div>
-
-      <!-- Right Side: Compact Portal Card -->
-      <div class="hero-right">
-
-        <!-- STEP 1: Login & Sign Up Box -->
-        <div class="portal-card" id="authBox">
-          <div class="card-header">
-            <span class="card-badge">Agent Portal</span>
-            <h2 id="formTitle">Agent Login</h2>
-            <p id="formSubtitle">अपने डैशबोर्ड में प्रवेश करने के लिए लॉग इन करें</p>
-          </div>
-
-          <div id="signupFields" class="hidden">
-            <div class="input-group">
-              <input type="text" id="name" placeholder="पूरा नाम (Full Name)">
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="val">100%</div>
+              <div class="lbl">Cloud Remote CRM</div>
             </div>
-            <div class="input-group">
-              <label for="dob">जन्मतिथि (Birth Date)</label>
-              <input type="date" id="dob">
+            <div class="metric-card">
+              <div class="val">24/7</div>
+              <div class="lbl">Real-Time Sync</div>
             </div>
-            <div class="row-grid">
-              <div class="input-group">
-                <input type="tel" id="phone" placeholder="फ़ोन नंबर">
+            <div class="metric-card">
+              <div class="val">7-Day</div>
+              <div class="lbl">Activity Guard</div>
+            </div>
+          </div>
+
+          <div class="media-strip" id="channels">
+            <a href="https://instagram.com/rain__of_money" target="_blank" class="media-card">
+              <div class="media-meta">
+                <small>Official Instagram</small>
+                <strong>@rain__of_money</strong>
               </div>
-              <div class="input-group">
-                <input type="text" id="city" placeholder="शहर (City)">
+              <span>↗</span>
+            </a>
+            <a href="https://youtube.com" target="_blank" class="media-card">
+              <div class="media-meta">
+                <small>Official YouTube</small>
+                <strong>Creator Sink Media</strong>
+              </div>
+              <span>↗</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- RIGHT: COMPACT AGENT PORTAL -->
+        <div>
+          <!-- STEP 1: LOGIN / SIGN UP -->
+          <div class="portal-box" id="authBox">
+            <div class="portal-head">
+              <span class="step-tag">Agent Access • Step 1 of 3</span>
+              <h2 id="formTitle">Agent Sign In</h2>
+              <p id="formSubtitle">Enter your registered credentials to proceed</p>
+            </div>
+
+            <div id="signupFields" class="hidden">
+              <div class="field">
+                <label>Full Legal Name</label>
+                <input type="text" id="name" placeholder="e.g. Rohan Sharma">
+              </div>
+              <div class="field">
+                <label>Date of Birth</label>
+                <input type="date" id="dob">
+              </div>
+              <div class="two-col">
+                <div class="field">
+                  <label>Phone Number</label>
+                  <input type="tel" id="phone" placeholder="+91 98765 43210">
+                </div>
+                <div class="field">
+                  <label>City</label>
+                  <input type="text" id="city" placeholder="e.g. Ahmedabad">
+                </div>
               </div>
             </div>
+
+            <div class="field">
+              <label>Email Address</label>
+              <input type="email" id="email" placeholder="agent@creatorsink.in" required>
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="password" placeholder="••••••••" required>
+            </div>
+
+            <button type="button" class="btn-submit" onclick="handleAuth()" id="authBtn">Continue to Compliance →</button>
+            <button type="button" class="switch-mode" onclick="toggleMode()" id="toggleText">New agent? Create an account</button>
+            <div class="feedback" id="msg"></div>
           </div>
 
-          <div class="input-group">
-            <input type="email" id="email" placeholder="Email ID डालें" required>
-          </div>
-          <div class="input-group">
-            <input type="password" id="password" placeholder="Password डालें" required>
+          <!-- STEP 2: TERMS & CONDITIONS -->
+          <div class="portal-box hidden" id="termsBox">
+            <div class="portal-head">
+              <span class="step-tag">Compliance • Step 2 of 3</span>
+              <h2>Terms & Conditions</h2>
+              <p>Review and accept both operational agreements</p>
+            </div>
+
+            <div class="agreement-item">
+              <label>
+                <input type="checkbox" id="term1">
+                <span>
+                  <strong>Data Confidentiality & Activity Policy:</strong> I agree to keep all client leads confidential, use only a single authorized device, and understand that remaining inactive for <strong>7 consecutive days</strong> will automatically expire my License Key.
+                </span>
+              </label>
+            </div>
+
+            <div class="agreement-item">
+              <label>
+                <input type="checkbox" id="term2">
+                <span>
+                  <strong>Refundable Onboarding Fee:</strong> I acknowledge that portal activation requires a standard security fee, which is <strong>100% refundable</strong> upon completing <strong>1 month of regular daily workflow</strong>.
+                </span>
+              </label>
+            </div>
+
+            <button type="button" class="btn-submit" onclick="acceptTerms()">I Agree & Continue →</button>
+            <button type="button" class="btn-ghost" onclick="logout()">← Back to Login</button>
+            <div class="feedback" id="termsMsg"></div>
           </div>
 
-          <button type="button" class="btn-primary" onclick="handleAuth()" id="authBtn">Login Now →</button>
-          <button type="button" class="toggle-btn" onclick="toggleMode()" id="toggleText">नया अकाउंट बनाना है? Sign Up करें</button>
-          <div class="status-msg" id="msg"></div>
+          <!-- STEP 3: SECRET KEY VERIFICATION -->
+          <div class="portal-box hidden" id="keyBox">
+            <div class="portal-head">
+              <span class="step-tag">Authorization • Step 3 of 3</span>
+              <h2>License Key Verification</h2>
+              <p>Enter your admin-issued Secret Key to unlock CRM</p>
+            </div>
+
+            <div class="admin-callout">
+              <strong>Need an Activation Key?</strong><br>
+              Send your registered Email ID to the Admin on <strong>WhatsApp or Telegram</strong> after signing up. Once verified, your Secret Key will be activated.
+            </div>
+
+            <div class="field">
+              <label>Secret License Key</label>
+              <input type="text" id="secretKey" placeholder="Paste your Secret Key">
+            </div>
+
+            <button type="button" class="btn-submit" onclick="verifyKey()">Verify & Open Dashboard →</button>
+            <button type="button" class="btn-ghost" onclick="logout()">← Sign Out</button>
+            <div class="feedback" id="keyMsg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT & INFRASTRUCTURE SECTION -->
+      <section class="section-wrap" id="about">
+        <div class="section-header">
+          <h2>Enterprise-Grade Workflow & Governance</h2>
+          <p>Built for accountability, structured lead handling, and transparent remote operations across our digital properties.</p>
         </div>
 
-        <!-- STEP 2: Terms & Conditions Box (2 Checkboxes) -->
-        <div class="portal-card hidden" id="termsBox">
-          <div class="card-header">
-            <span class="card-badge">Step 2 of 3</span>
-            <h2>Terms & Conditions</h2>
-            <p>आगे बढ़ने के लिए दोनों शर्तों से सहमत होना अनिवार्य है</p>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>Hardware-Bound Sessions</h3>
+            <p>Each agent account binds to a single authorized browser signature, preventing unauthorized credential sharing across devices.</p>
           </div>
 
-          <div class="terms-box">
-            <label class="checkbox-label">
-              <input type="checkbox" id="term1">
-              <span>
-                <strong>डेटा सुरक्षा और सक्रियता नियम:</strong> मैं सहमत हूँ कि मैं क्लाइंट डेटा को किसी के साथ शेयर या कॉपी नहीं करूँगा, केवल एक ही डिवाइस से लॉगिन करूँगा, और यदि मैं लगातार <strong>7 दिन इनएक्टिव</strong> रहता हूँ तो मेरी License Key स्वतः एक्सपायर हो जाएगी।
-              </span>
-            </label>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3>Automated 7-Day Guard</h3>
+            <p>System telemetry tracks daily login activity. Keys inactive for more than 7 consecutive days are automatically revoked.</p>
           </div>
 
-          <div class="terms-box">
-            <label class="checkbox-label">
-              <input type="checkbox" id="term2">
-              <span>
-                <strong>रिफंडेबल सिक्योरिटी फीस:</strong> मुझे स्वीकार है कि इस पोर्टल के सक्रिय एक्सेस के लिए एक निर्धारित रजिस्ट्रेशन/सिक्योरिटी फीस लागू है, जो <strong>1 महीने तक रेगुलर वर्क</strong> पूरा करने पर पूरी तरह रिफंडेबल होगी।
-              </span>
-            </label>
+          <div class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+            </div>
+            <h3>Multi-Channel Media Reach</h3>
+            <p>Backed by active financial and informational channels on Instagram and YouTube driving consistent inbound engagement.</p>
           </div>
-
-          <button type="button" class="btn-primary" onclick="acceptTerms()">Agree & Continue →</button>
-          <button type="button" class="btn-secondary" onclick="logout()">← वापस जाएं</button>
-          <div class="status-msg" id="termsMsg"></div>
         </div>
+      </section>
+    </main>
 
-        <!-- STEP 3: Secret Key Box -->
-        <div class="portal-card hidden" id="keyBox">
-          <div class="card-header">
-            <span class="card-badge">Step 3 of 3</span>
-            <h2>Secret Key डालें</h2>
-            <p>Admin से प्राप्त अपनी लाइसेंस की यहाँ वेरीफाई करें</p>
-          </div>
-
-          <div class="contact-notice">
-            🔑 <strong>Secret Key नहीं है?</strong><br>
-            अकाउंट बनाने के बाद अपनी रजिस्टर्ड Email ID के साथ Admin को <strong>WhatsApp या Telegram</strong> पर मैसेज करें। वेरिफिकेशन के बाद आपको आपकी Secret Key दी जाएगी।
-          </div>
-
-          <div class="input-group">
-            <input type="text" id="secretKey" placeholder="यहाँ Secret Key पेस्ट करें">
-          </div>
-
-          <button type="button" class="btn-primary" onclick="verifyKey()">Verify & Open Dashboard →</button>
-          <button type="button" class="btn-secondary" onclick="logout()">← लॉग आउट करें</button>
-          <div class="status-msg" id="keyMsg"></div>
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div>© 2026 Creator Sink Operations. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="#home">Home</a>
+          <a href="#about">Compliance</a>
+          <a href="https://instagram.com/rain__of_money" target="_blank">Instagram</a>
+          <a href="https://youtube.com" target="_blank">YouTube</a>
         </div>
-
       </div>
-    </section>
-
-    <!-- About Us Section -->
-    <section class="about-section" id="about">
-      <div class="about-grid">
-        <div class="info-card">
-          <h4>About Creator Sink</h4>
-          <p>हम डिजिटल कंटेंट क्रिएशन और क्लाइंट सपोर्ट ऑपरेशंस को एक पारदर्शी और सुरक्षित क्लाउड सिस्टम के माध्यम से संचालित करते हैं।</p>
-        </div>
-        <div class="info-card">
-          <h4>Social Media Network</h4>
-          <p>हमारे Instagram और YouTube चैनल्स पर फाइनेंस, मार्केट अपडेट्स और ट्रेंडिंग स्टोरीज लाखों दर्शकों तक पहुँचती हैं।</p>
-        </div>
-        <div class="info-card">
-          <h4>Strict Quality & Security</h4>
-          <p>हर एजेंट को यूनीक की, सिंगल-डिवाइस लॉक और 7-डे एक्टिविटी मॉनिटरिंग के साथ सुरक्षित डैशबोर्ड एक्सेस दिया जाता है।</p>
-        </div>
-      </div>
-    </section>
+    </footer>
   </div>
 
-  <!-- ================= VERIFIED AGENT DASHBOARD ================= -->
-  <div class="dashboard-container hidden" id="dashboardBox">
-    <aside class="sidebar">
+  <!-- ================= AUTHENTICATED AGENT DASHBOARD ================= -->
+  <div class="crm-layout hidden" id="dashboardBox">
+    <aside class="crm-sidebar">
       <div>
-        <div class="logo">
-          <div class="logo-icon">CS</div>
-          <span>Creator Sink</span>
+        <div class="brand">
+          <div class="brand-logo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <span class="brand-name">Creator<span>Sink</span></span>
         </div>
-        <ul class="side-menu">
-          <li class="active">📊 Dashboard Overview</li>
-          <li>📋 Assigned Leads</li>
-          <li>📞 Call Logs</li>
-          <li>🛡️ Compliance Rules</li>
+
+        <ul class="crm-nav">
+          <li class="active">Overview</li>
+          <li>Assigned Leads</li>
+          <li>Call Activity</li>
+          <li>License & Terms</li>
         </ul>
       </div>
-      <button type="button" class="btn-primary" style="background:#dc2626;" onclick="logout()">Logout</button>
+
+      <button type="button" class="btn-ghost" onclick="logout()">Sign Out</button>
     </aside>
 
-    <main class="dash-main">
-      <div class="dash-topbar">
+    <main class="crm-main">
+      <div class="crm-header">
         <div>
-          <h2 id="welcomeUser">स्वागत है, Agent!</h2>
-          <p style="font-size:13px; color:#9ca3af;">License Status: <span style="color:#34d399;">Active (Device Locked)</span></p>
+          <h2 id="welcomeUser">Welcome back, Agent</h2>
+          <p style="font-size:13px; color:var(--text-secondary);">Session Verified • Device Locked • 7-Day Activity Monitor Active</p>
         </div>
-        <button type="button" class="btn-secondary" style="width:auto; padding:8px 16px;" onclick="logout()">Logout</button>
+        <button type="button" class="btn-ghost" style="width:auto; padding:8px 16px; margin:0;" onclick="logout()">Sign Out</button>
       </div>
 
-      <div class="dash-cards">
-        <div class="d-card">
-          <span>Today's Assigned Leads</span>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <span>Assigned Queue</span>
           <h3>12</h3>
         </div>
-        <div class="d-card">
-          <span>Completed Calls</span>
+        <div class="kpi-box">
+          <span>Completed Today</span>
           <h3>08</h3>
         </div>
-        <div class="d-card">
-          <span>Active Streak</span>
-          <h3 style="color:#34d399;">Day 1</h3>
+        <div class="kpi-box">
+          <span>License Status</span>
+          <h3 style="color:var(--success);">Active</h3>
         </div>
-        <div class="d-card">
-          <span>Inactivity Limit</span>
-          <h3 style="color:#ff9800;">7 Days</h3>
+        <div class="kpi-box">
+          <span>Inactivity Threshold</span>
+          <h3 style="color:var(--accent);">7 Days</h3>
         </div>
       </div>
 
-      <div class="table-box">
-        <h3>Live Client Leads Queue</h3>
+      <div class="leads-panel">
+        <h3>Client Operations Queue</h3>
         <table>
           <thead>
             <tr>
-              <th>#</th>
+              <th>ID</th>
               <th>Client Name</th>
-              <th>City</th>
-              <th>Service Interest</th>
+              <th>Location</th>
+              <th>Inquiry Type</th>
               <th>Status</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td>01</td>
+              <td>#CS-101</td>
               <td>Rahul Sharma</td>
               <td>Ahmedabad</td>
               <td>Account Onboarding</td>
-              <td><span class="badge badge-new">New Lead</span></td>
+              <td><span class="pill pill-blue">New Lead</span></td>
             </tr>
             <tr>
-              <td>02</td>
+              <td>#CS-102</td>
               <td>Priya Patel</td>
               <td>Surat</td>
-              <td>Support Follow-up</td>
-              <td><span class="badge badge-pending">In Progress</span></td>
+              <td>Verification Follow-up</td>
+              <td><span class="pill pill-amber">In Progress</span></td>
             </tr>
             <tr>
-              <td>03</td>
+              <td>#CS-103</td>
               <td>Amit Verma</td>
               <td>Jaipur</td>
-              <td>Verification Call</td>
-              <td><span class="badge badge-done">Completed</span></td>
+              <td>Support Resolution</td>
+              <td><span class="pill pill-green">Completed</span></td>
             </tr>
           </tbody>
         </table>
@@ -850,7 +1054,6 @@
   </div>
 
   <script>
-    // Firebase Configuration
     const firebaseConfig = {
       apiKey: "AIzaSyDudkJn9HgRcToiY48GoXZzCNtjl5tteIE",
       authDomain: "create-a-sink.firebaseapp.com",
@@ -861,7 +1064,6 @@
       measurementId: "G-ZS26Z7M87Z"
     };
 
-    // Initialize Firebase
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
 
@@ -869,7 +1071,6 @@
     let currentUserEmail = "";
     let currentUserName = "";
 
-    // Generate or retrieve unique Device ID for single-device enforcement
     function getDeviceId() {
       let devId = localStorage.getItem('cs_device_id');
       if (!devId) {
@@ -879,20 +1080,20 @@
       return devId;
     }
 
-    function toggleMobileMenu() {
-      document.getElementById('navLinks').classList.toggle('open');
+    function toggleNav() {
+      document.getElementById('navMenu').classList.toggle('active');
     }
 
     function toggleMode() {
       isLogin = !isLogin;
-      document.getElementById('formTitle').innerText = isLogin ? 'Agent Login' : 'Agent Sign Up';
+      document.getElementById('formTitle').innerText = isLogin ? 'Agent Sign In' : 'Create Agent Account';
       document.getElementById('formSubtitle').innerText = isLogin
-        ? 'अपने डैशबोर्ड में प्रवेश करने के लिए लॉग इन करें'
-        : 'नया एजेंट अकाउंट बनाने के लिए अपनी जानकारी भरें';
-      document.getElementById('authBtn').innerText = isLogin ? 'Login Now →' : 'Create Account →';
+        ? 'Enter your registered credentials to proceed'
+        : 'Complete your profile to register as an agent';
+      document.getElementById('authBtn').innerText = isLogin ? 'Continue to Compliance →' : 'Create Account →';
       document.getElementById('toggleText').innerText = isLogin
-        ? 'नया अकाउंट बनाना है? Sign Up करें'
-        : 'पहले से अकाउंट है? Login करें';
+        ? 'New agent? Create an account'
+        : 'Already have an account? Sign In';
 
       const signupFields = document.getElementById('signupFields');
       if (isLogin) {
@@ -909,47 +1110,45 @@
       const msg = document.getElementById('msg');
 
       if (!email || !password) {
-        msg.style.color = "#ff5252";
-        msg.innerText = "कृपया ईमेल और पासवर्ड दोनों भरें।";
+        msg.style.color = "#ef4444";
+        msg.innerText = "Please enter both email and password.";
         return;
       }
 
-      msg.style.color = "#ffb74d";
-      msg.innerText = "कृपया प्रतीक्षा करें...";
+      msg.style.color = "#f59e0b";
+      msg.innerText = "Authenticating...";
 
       try {
         if (isLogin) {
           const userDoc = await db.collection('users').doc(email).get();
 
           if (!userDoc.exists) {
-            msg.style.color = "#ff5252";
-            msg.innerText = "ईमेल आईडी नहीं मिली। कृपया पहले Sign Up करें।";
+            msg.style.color = "#ef4444";
+            msg.innerText = "Account not found. Please create an account first.";
             return;
           }
 
           const userData = userDoc.data();
 
           if (userData.terminated === true) {
-            msg.style.color = "#ff5252";
-            msg.innerText = "आपका अकाउंट नियमों के उल्लंघन के कारण बंद कर दिया गया है।";
+            msg.style.color = "#ef4444";
+            msg.innerText = "Access suspended due to policy violation.";
             return;
           }
 
           if (userData.password !== password) {
-            msg.style.color = "#ff5252";
-            msg.innerText = "गलत पासवर्ड! कृपया पुनः प्रयास करें।";
+            msg.style.color = "#ef4444";
+            msg.innerText = "Incorrect password. Please try again.";
             return;
           }
 
-          // Single-Device Check
           const currentDevice = getDeviceId();
           if (userData.deviceId && userData.deviceId !== currentDevice) {
-            msg.style.color = "#ff5252";
-            msg.innerText = "यह अकाउंट किसी दूसरे डिवाइस पर लॉक है। केवल रजिस्टर्ड डिवाइस से ही लॉगिन करें।";
+            msg.style.color = "#ef4444";
+            msg.innerText = "Device mismatch: This account is locked to another device.";
             return;
           }
 
-          // Bind device on first login & update lastActive
           await db.collection('users').doc(email).update({
             deviceId: currentDevice,
             lastActive: new Date().toISOString()
@@ -959,27 +1158,25 @@
           currentUserName = userData.name || "Agent";
           msg.innerText = "";
 
-          // Move to Step 2: Terms & Conditions
           document.getElementById('authBox').classList.add('hidden');
           document.getElementById('termsBox').classList.remove('hidden');
 
         } else {
-          // Sign Up Flow
           const name = document.getElementById('name').value.trim();
           const dob = document.getElementById('dob').value;
           const phone = document.getElementById('phone').value.trim();
           const city = document.getElementById('city').value.trim();
 
           if (!name || !dob || !phone || !city) {
-            msg.style.color = "#ff5252";
-            msg.innerText = "कृपया नाम, जन्मतिथि, फ़ोन नंबर और शहर सभी भरें।";
+            msg.style.color = "#ef4444";
+            msg.innerText = "Please fill in all required registration fields.";
             return;
           }
 
           const userDoc = await db.collection('users').doc(email).get();
           if (userDoc.exists) {
-            msg.style.color = "#ff5252";
-            msg.innerText = "यह ईमेल पहले से रजिस्टर्ड है। कृपया Login करें।";
+            msg.style.color = "#ef4444";
+            msg.innerText = "This email is already registered. Please Sign In.";
             return;
           }
 
@@ -997,29 +1194,28 @@
           });
 
           toggleMode();
-          msg.style.color = "#34d399";
-          msg.innerText = "अकाउंट बन गया! अब उसी Email और Password से Login करें।";
+          msg.style.color = "#10b981";
+          msg.innerText = "Account created successfully. Please sign in.";
         }
       } catch (error) {
-        msg.style.color = "#ff5252";
-        msg.innerText = "एरर: " + error.message;
+        msg.style.color = "#ef4444";
+        msg.innerText = "Error: " + error.message;
       }
     }
 
-    // Step 2 -> Step 3 Verification
     async function acceptTerms() {
       const t1 = document.getElementById('term1').checked;
       const t2 = document.getElementById('term2').checked;
       const termsMsg = document.getElementById('termsMsg');
 
       if (!t1 || !t2) {
-        termsMsg.style.color = "#ff5252";
-        termsMsg.innerText = "आगे बढ़ने के लिए कृपया ऊपर दिए गए दोनों चेकबॉक्स पर टिक करें।";
+        termsMsg.style.color = "#ef4444";
+        termsMsg.innerText = "Please accept both agreements to continue.";
         return;
       }
 
-      termsMsg.style.color = "#ffb74d";
-      termsMsg.innerText = "सहमति दर्ज की जा रही है...";
+      termsMsg.style.color = "#f59e0b";
+      termsMsg.innerText = "Saving compliance confirmation...";
 
       try {
         await db.collection('users').doc(currentUserEmail).update({
@@ -1031,38 +1227,36 @@
         document.getElementById('termsBox').classList.add('hidden');
         document.getElementById('keyBox').classList.remove('hidden');
       } catch (error) {
-        termsMsg.style.color = "#ff5252";
-        termsMsg.innerText = "एरर: " + error.message;
+        termsMsg.style.color = "#ef4444";
+        termsMsg.innerText = "Error: " + error.message;
       }
     }
 
-    // Step 3 -> Dashboard Verification (with 7-Day Inactivity Auto-Expire)
     async function verifyKey() {
       const enteredKey = document.getElementById('secretKey').value.trim();
       const keyMsg = document.getElementById('keyMsg');
 
       if (!enteredKey) {
-        keyMsg.style.color = "#ff5252";
-        keyMsg.innerText = "कृपया Secret Key दर्ज करें।";
+        keyMsg.style.color = "#ef4444";
+        keyMsg.innerText = "Please enter your Secret License Key.";
         return;
       }
 
-      keyMsg.style.color = "#ffb74d";
-      keyMsg.innerText = "लाइसेंस की वेरीफाई हो रही है...";
+      keyMsg.style.color = "#f59e0b";
+      keyMsg.innerText = "Verifying license key...";
 
       try {
         const keyRef = db.collection('keys').doc(enteredKey);
         const doc = await keyRef.get();
 
         if (!doc.exists || doc.data().active !== true) {
-          keyMsg.style.color = "#ff5252";
-          keyMsg.innerText = "गलत या एक्सपायर हो चुकी Secret Key!";
+          keyMsg.style.color = "#ef4444";
+          keyMsg.innerText = "Invalid or inactive Secret Key.";
           return;
         }
 
         const keyData = doc.data();
 
-        // Check 7-Day Inactivity Rule
         if (keyData.lastUsedAt) {
           const lastUsed = new Date(keyData.lastUsedAt);
           const now = new Date();
@@ -1073,26 +1267,24 @@
               active: false,
               expiredReason: "7 days inactivity"
             });
-            keyMsg.style.color = "#ff5252";
-            keyMsg.innerText = "7 दिनों से अधिक इनएक्टिव रहने के कारण आपकी License Key एक्सपायर हो गई है। Admin से संपर्क करें।";
+            keyMsg.style.color = "#ef4444";
+            keyMsg.innerText = "License expired due to 7+ days of inactivity. Contact Admin.";
             return;
           }
         }
 
-        // Update Key usage timestamp & assigned user
         await keyRef.update({
           lastUsedAt: new Date().toISOString(),
           assignedTo: currentUserEmail
         });
 
-        // Open Full Dashboard
-        document.getElementById('welcomeUser').innerText = "स्वागत है, " + currentUserName + "!";
-        document.getElementById('publicSite').classList.add('hidden');
+        document.getElementById('welcomeUser').innerText = "Welcome back, " + currentUserName;
+        document.getElementById('publicView').classList.add('hidden');
         document.getElementById('dashboardBox').classList.remove('hidden');
 
       } catch (error) {
-        keyMsg.style.color = "#ff5252";
-        keyMsg.innerText = "एरर: " + error.message;
+        keyMsg.style.color = "#ef4444";
+        keyMsg.innerText = "Error: " + error.message;
       }
     }
 
@@ -1103,4 +1295,3 @@
 
 </body>
 </html>
-

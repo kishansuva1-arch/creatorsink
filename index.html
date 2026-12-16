@@ -3,83 +3,216 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CreatorSink - Agent Portal</title>
+  <title>CreatorSink - Digital Media Network & Client Operations Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { background-color: #0b0f19; color: #f3f4f6; font-family: system-ui, -apple-system, sans-serif; }
-    .card { background-color: #111827; border: 1px solid #1f2937; border-radius: 12px; }
-    .btn-primary { background-color: #f59e0b; color: #000; font-weight: 700; transition: 0.2s; }
-    .btn-primary:hover { background-color: #d97706; }
+    body { 
+      background-color: #0b0f19; 
+      color: #f3f4f6; 
+      font-family: system-ui, -apple-system, sans-serif;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .card { 
+      background-color: #111827; 
+      border: 1px solid #1f2937; 
+      border-radius: 12px; 
+    }
+    .btn-primary { 
+      background: linear-gradient(90deg, #f59e0b 0%, #ea580c 100%);
+      color: #000; 
+      font-weight: 700; 
+      transition: 0.2s; 
+    }
+    .btn-primary:hover { 
+      opacity: 0.9;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Navbar -->
-  <header class="border-b border-gray-800 bg-[#0d121f] px-4 py-3 sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto flex justify-between items-center">
-      <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('')">
-        <span class="bg-amber-500 text-black font-black px-2 py-1 rounded text-sm">⚡</span>
+  <header class="border-b border-gray-800/80 bg-[#0d121f]/90 backdrop-blur px-4 py-3.5 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('')">
+        <span class="bg-amber-500 text-black font-black px-2 py-0.5 rounded text-xs">CS</span>
         <span class="font-bold text-lg tracking-wide text-white">CreatorSink</span>
       </div>
-      <div>
-        <button onclick="logoutAgent()" id="header-signout-btn" class="hidden text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg font-semibold">
+      
+      <nav id="public-nav" class="hidden md:flex items-center gap-6 text-xs text-gray-300 font-medium">
+        <a href="#top" onclick="navigateTo('')" class="hover:text-white">Home</a>
+        <a href="#governance" class="hover:text-white">About Us</a>
+        <a href="#governance" class="hover:text-white">Media Channels</a>
+        <a href="https://instagram.com/rain__of_money" target="_blank" class="px-3 py-1.5 rounded-full border border-gray-700 hover:border-amber-500 text-gray-200 transition">Instagram</a>
+        <a href="https://youtube.com" target="_blank" class="px-3 py-1.5 rounded-full border border-gray-700 hover:border-amber-500 text-gray-200 transition">YouTube</a>
+      </nav>
+
+      <div id="auth-nav" class="hidden">
+        <button onclick="logoutAgent()" class="text-xs bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-3.5 py-1.5 rounded-lg font-semibold">
           Sign Out
         </button>
       </div>
     </div>
   </header>
 
-  <main class="flex-grow max-w-5xl w-full mx-auto p-4">
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:py-10">
 
-    <!-- 1. LANDING PAGE: AGENT AUTH CARD (SIGN IN / SIGN UP) -->
-    <section id="view-auth" class="max-w-md mx-auto mt-8">
-      <div class="card p-6 shadow-xl">
-        <div class="flex border-b border-gray-800 mb-5">
-          <button id="btn-tab-signin" onclick="switchAuthMode('signin')"
-            class="flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-amber-400 border-b-2 border-amber-500">
-            Sign In
-          </button>
-          <button id="btn-tab-signup" onclick="switchAuthMode('signup')"
-            class="flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-gray-500 border-b-2 border-transparent hover:text-gray-300">
-            Sign Up (Register)
-          </button>
+    <!-- ==========================================
+         1. SPLIT-SCREEN LANDING PAGE (EXACT MATCH)
+         ========================================== -->
+    <section id="view-landing" class="space-y-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Left Column: Hero, Stats & Channels -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[11px] font-bold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            OPERATIONAL STATUS: ACTIVE • ONBOARDING OPEN
+          </div>
+
+          <h1 class="text-4xl md:text-5xl font-extrabold text-white leading-tight tracking-tight">
+            Digital Media Network & Client Operations Hub
+          </h1>
+
+          <p class="text-gray-400 text-sm md:text-base leading-relaxed max-w-2xl">
+            Creator Sink manages high-reach digital media properties alongside a structured remote client-support infrastructure. Authorized agents access live workflows through hardware-locked license credentials.
+          </p>
+
+          <!-- 3 Stat Cards -->
+          <div class="grid grid-cols-3 gap-3 md:gap-4 pt-2">
+            <div class="card p-4">
+              <p class="text-xl md:text-2xl font-bold text-white">100%</p>
+              <p class="text-xs text-gray-400 mt-1">Cloud Remote CRM</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-xl md:text-2xl font-bold text-amber-500">24/7</p>
+              <p class="text-xs text-gray-400 mt-1">Real-Time Sync</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-xl md:text-2xl font-bold text-emerald-400">7-Day</p>
+              <p class="text-xs text-gray-400 mt-1">Activity Guard</p>
+            </div>
+          </div>
+
+          <!-- Official Social Channel Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <a href="https://instagram.com/rain__of_money" target="_blank" class="card p-4 flex justify-between items-center hover:border-amber-500/40 transition group">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-amber-500">OFFICIAL INSTAGRAM</p>
+                <p class="text-sm font-bold text-white mt-0.5">@rain__of_money</p>
+              </div>
+              <span class="text-gray-400 group-hover:text-amber-400 text-sm">↗</span>
+            </a>
+
+            <a href="https://youtube.com" target="_blank" class="card p-4 flex justify-between items-center hover:border-amber-500/40 transition group">
+              <div>
+                <p class="text-[10px] font-bold uppercase tracking-wider text-amber-500">OFFICIAL YOUTUBE</p>
+                <p class="text-sm font-bold text-white mt-0.5">Creator Sink Media</p>
+              </div>
+              <span class="text-gray-400 group-hover:text-amber-400 text-sm">↗</span>
+            </a>
+          </div>
         </div>
 
-        <span id="auth-tag" class="text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/20">
-          Agent Portal Access
-        </span>
-        <h1 id="auth-title" class="text-2xl font-bold mt-3 text-white">Agent Sign In</h1>
-        <p id="auth-subtitle" class="text-sm text-gray-400 mt-1">Enter your registered credentials to proceed.</p>
+        <!-- Right Column: Agent Portal Card (Sign In / Sign Up) -->
+        <div class="lg:col-span-5">
+          <div class="card p-6 md:p-7 shadow-2xl border-gray-800">
+            <span id="portal-badge" class="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded border border-amber-500/20">
+              AGENT ACCESS • STEP 1 OF 3
+            </span>
+            <h2 id="portal-title" class="text-2xl font-bold mt-3 text-white">Agent Sign In</h2>
+            <p id="portal-subtitle" class="text-xs text-gray-400 mt-1">Enter your registered credentials to proceed</p>
 
-        <form id="auth-form" onsubmit="handleAuth(event)" class="mt-5 space-y-4">
-          <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Email Address</label>
-            <input type="email" id="input-email" required placeholder="agent@creatorsink.in"
-              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+            <!-- SIGN IN FORM -->
+            <form id="form-signin" onsubmit="handleSignIn(event)" class="mt-6 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+                <input type="email" id="login-email" required placeholder="name@company.com"
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Password</label>
+                <input type="password" id="login-pass" required placeholder="••••••••"
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              </div>
+
+              <button type="submit" class="w-full btn-primary py-3 rounded-lg text-sm mt-2">
+                Continue to Compliance →
+              </button>
+
+              <p class="text-center text-xs text-gray-400 pt-2">
+                New agent? <button type="button" onclick="togglePortalAuth('signup')" class="text-amber-500 font-semibold hover:underline">Create an account</button>
+              </p>
+            </form>
+
+            <!-- SIGN UP FORM (HIDDEN BY DEFAULT) -->
+            <form id="form-signup" onsubmit="handleSignUp(event)" class="hidden mt-6 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Email Address</label>
+                <input type="email" id="reg-email" required placeholder="agent@creatorsink.in"
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Create Password</label>
+                <input type="password" id="reg-pass" required placeholder="Min 4 characters"
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1.5">Authorized License Key</label>
+                <input type="text" id="reg-key" required placeholder="CS-XXXX-XXX"
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-amber-400 font-mono focus:border-amber-500 focus:outline-none">
+              </div>
+
+              <button type="submit" class="w-full btn-primary py-3 rounded-lg text-sm mt-2">
+                Register & Save Credentials →
+              </button>
+
+              <p class="text-center text-xs text-gray-400 pt-2">
+                Already have an account? <button type="button" onclick="togglePortalAuth('signin')" class="text-amber-500 font-semibold hover:underline">Sign In</button>
+              </p>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Section: Enterprise-Grade Workflow & Governance -->
+      <div id="governance" class="pt-8 border-t border-gray-800/80 space-y-6">
+        <div>
+          <h2 class="text-xl md:text-2xl font-bold text-white">Enterprise-Grade Workflow & Governance</h2>
+          <p class="text-xs md:text-sm text-gray-400 mt-1">Built for accountability, structured lead handling, and transparent remote operations across our digital properties.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="card p-5 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 text-sm">🔒</div>
+            <h3 class="font-bold text-white text-sm">Hardware-Bound Sessions</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">Each agent account binds to a single authorized browser signature, preventing unauthorized credential sharing across devices.</p>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Password</label>
-            <input type="password" id="input-pass" required placeholder="••••••••"
-              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
+          <div class="card p-5 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 text-sm">🕒</div>
+            <h3 class="font-bold text-white text-sm">Automated 7-Day Guard</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">System telemetry tracks daily login activity. Keys inactive for more than 7 consecutive days are automatically revoked.</p>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Authorized License Key</label>
-            <input type="text" id="input-key" required placeholder="Enter active license key"
-              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-amber-400 font-mono focus:border-amber-500 focus:outline-none">
+          <div class="card p-5 space-y-3">
+            <div class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 text-sm">📈</div>
+            <h3 class="font-bold text-white text-sm">Multi-Channel Media Reach</h3>
+            <p class="text-xs text-gray-400 leading-relaxed">Backed by active financial and informational channels on Instagram and YouTube driving consistent inbound engagement.</p>
           </div>
-
-          <button type="submit" id="submit-btn" class="w-full btn-primary py-3 rounded-lg text-sm mt-2">
-            Unlock Agent Dashboard →
-          </button>
-        </form>
+        </div>
       </div>
     </section>
 
-    <!-- 2. AGENT DASHBOARD CONTAINER -->
+    <!-- ==========================================
+         2. AGENT DASHBOARD CONTAINER
+         ========================================== -->
     <section id="view-dashboard" class="hidden space-y-6">
-      <div class="card p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <div class="card p-5 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <p class="text-xs text-gray-400">Logged in as</p>
           <h2 id="display-agent-email" class="font-bold text-white text-base">agent@creatorsink.in</h2>
@@ -88,21 +221,21 @@
           </span>
         </div>
 
-        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+        <div class="flex flex-wrap gap-2">
           <button onclick="switchDashboardTab('overview')" id="tab-overview"
-            class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-black">
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-amber-500 text-black">
             Overview & Tracker
           </button>
           <button onclick="switchDashboardTab('upload')" id="tab-upload"
-            class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">
             Upload Reels
           </button>
           <button onclick="switchDashboardTab('referral')" id="tab-referral"
-            class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">
             Refer & Earn
           </button>
           <button onclick="switchDashboardTab('terms')" id="tab-terms"
-            class="flex-1 sm:flex-none px-3 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">
+            class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-gray-800 text-gray-300 hover:bg-gray-700">
             Terms & Conditions
           </button>
         </div>
@@ -135,11 +268,11 @@
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b border-gray-800 text-[11px] text-gray-400 uppercase">
-                  <th class="py-2.5 px-3">Reel ID</th>
-                  <th class="py-2.5 px-3">Title & Topic</th>
-                  <th class="py-2.5 px-3">Duration</th>
-                  <th class="py-2.5 px-3">Status</th>
-                  <th class="py-2.5 px-3">Earning</th>
+                  <th class="py-3 px-4">Reel ID</th>
+                  <th class="py-3 px-4">Title & Metadata</th>
+                  <th class="py-3 px-4">Duration</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Earning</th>
                 </tr>
               </thead>
               <tbody id="agent-tracker-body" class="text-sm divide-y divide-gray-800">
@@ -150,59 +283,62 @@
         </div>
       </div>
 
-      <!-- TAB B: UPLOAD REELS (MP4, TITLE, DESCRIPTION, HASHTAGS) -->
+      <!-- TAB B: UPLOAD REELS (MP4 FILE, TITLE, DESCRIPTION, HASHTAGS) -->
       <div id="subview-upload" class="hidden max-w-xl mx-auto">
         <div class="card p-6">
           <h3 class="text-lg font-bold text-white">Upload MP4 Reel</h3>
-          <form onsubmit="handleReelSubmit(event)" class="mt-4 space-y-4">
+          <p class="text-xs text-gray-400 mt-1">Submit your edited MP4 reel with title, description & hashtags for verification.</p>
+          
+          <form onsubmit="handleReelSubmit(event)" class="mt-5 space-y-4">
             <div>
               <label class="block text-xs font-semibold text-gray-300 mb-1">Video Title *</label>
               <input type="text" id="reel-title" required placeholder="e.g., Gold Market Breakout Analysis"
-                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-gray-300 mb-1">Category *</label>
               <input type="text" id="reel-topic" required placeholder="Finance / Trading"
-                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-gray-300 mb-1">Description *</label>
-              <textarea id="reel-desc" rows="3" required placeholder="Enter video description..."
-                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+              <textarea id="reel-desc" rows="3" required placeholder="Write a short description about the reel..."
+                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"></textarea>
             </div>
 
             <div>
               <label class="block text-xs font-semibold text-gray-300 mb-1">Hashtags *</label>
-              <input type="text" id="reel-tags" required placeholder="#trading #finance #reels"
-                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-amber-400 font-mono">
+              <input type="text" id="reel-tags" required placeholder="#trading #finance #reels #wealth"
+                class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-amber-400 font-mono focus:border-amber-500 focus:outline-none">
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label class="block text-xs font-semibold text-gray-300 mb-1">Duration (sec) *</label>
                 <input type="number" id="reel-duration" min="15" max="60" required placeholder="30"
-                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-white">
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none">
               </div>
+
               <div>
-                <label class="block text-xs font-semibold text-gray-300 mb-1">Select MP4 Video *</label>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">MP4 Video File *</label>
                 <input type="file" id="reel-file" accept="video/mp4" required
-                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-300
-                  file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold
-                  file:bg-amber-500/20 file:text-amber-400">
+                  class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-300
+                  file:mr-2.5 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold
+                  file:bg-amber-500/20 file:text-amber-400 hover:file:bg-amber-500/30">
               </div>
             </div>
 
-            <button type="submit" class="w-full btn-primary py-2.5 rounded-lg text-sm">
-              Submit Reel for Approval
+            <button type="submit" class="w-full btn-primary py-3 rounded-lg text-sm mt-2">
+              Submit MP4 Reel for Approval →
             </button>
           </form>
         </div>
       </div>
 
       <!-- TAB C: REFER & EARN -->
-      <div id="subview-referral" class="hidden max-w-2xl mx-auto space-y-4">
+      <div id="subview-referral" class="hidden max-w-2xl mx-auto">
         <div class="card p-6 border-amber-500/30">
           <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded">Partner Program</span>
           <h3 class="text-xl font-bold text-white mt-3">Refer & Earn ₹499 per Verified Agent</h3>
@@ -215,69 +351,75 @@
       </div>
 
       <!-- TAB D: TERMS & CONDITIONS -->
-      <div id="subview-terms" class="hidden max-w-2xl mx-auto space-y-4">
+      <div id="subview-terms" class="hidden max-w-2xl mx-auto">
         <div class="card p-6 space-y-4">
-          <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded">Guidelines & Policy</span>
+          <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded">Compliance & Policy</span>
           <h3 class="text-xl font-bold text-white">Terms & Conditions</h3>
-          <div class="text-sm text-gray-300 space-y-3 leading-relaxed">
-            <p><strong class="text-white">1. Video Format & Quality:</strong> All submitted videos must strictly be in <strong>MP4 format</strong> (1080p vertical) with a duration between 15 seconds and 60 seconds.</p>
-            <p><strong class="text-white">2. Metadata Accuracy:</strong> Agents must provide an accurate Title, Category, Description, and relevant Hashtags for every reel submitted.</p>
-            <p><strong class="text-white">3. Approval & Payouts:</strong> Earnings of ₹60 per reel are credited only after manual admin verification. Rejected or duplicate videos do not qualify for payout.</p>
-            <p><strong class="text-white">4. Account & License Rules:</strong> Your license key is device-locked. Sharing credentials, using multiple accounts, or submitting copyrighted/plagiarized content will result in permanent license termination.</p>
-            <p><strong class="text-white">5. Referral Withdrawals:</strong> A minimum of 3 active, verified referrals is required before requesting a referral bonus payout.</p>
+          <div class="text-xs md:text-sm text-gray-300 space-y-3 leading-relaxed">
+            <p><strong class="text-white">1. Video Format & Quality:</strong> All submitted videos must be strictly in <strong>MP4 format</strong> (1080p vertical) with a duration between 15 and 60 seconds.</p>
+            <p><strong class="text-white">2. Metadata Guidelines:</strong> Every submission must include a clear Title, Category, Description, and relevant Hashtags.</p>
+            <p><strong class="text-white">3. Verification & Payouts:</strong> ₹60 per reel is credited only after manual admin approval. Duplicate or watermarked videos will be rejected.</p>
+            <p><strong class="text-white">4. Hardware & License Guard:</strong> Agent credentials are bound to a single device. Sharing accounts or 7+ days of inactivity leads to automatic revocation.</p>
+            <p><strong class="text-white">5. Referral Withdrawals:</strong> A minimum of 3 active verified referrals is required before requesting a referral bonus payout.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 3. DEDICATED ADMIN LOGIN (/admin-login) -->
-    <section id="view-admin-login" class="hidden max-w-md mx-auto mt-8">
+    <!-- ==========================================
+         3. HIDDEN ADMIN LOGIN (/admin-login)
+         ========================================== -->
+    <section id="view-admin-login" class="hidden max-w-md mx-auto mt-10">
       <div class="card p-6 border-red-500/30 shadow-xl">
         <span class="text-[11px] font-bold uppercase tracking-wider text-red-400 bg-red-500/10 px-2.5 py-1 rounded">
-          Owner Portal Access
+          Restricted Owner Access
         </span>
         <h1 class="text-2xl font-bold mt-3 text-white">Admin Login</h1>
-        <p class="text-sm text-gray-400 mt-1">Enter your platform owner credentials.</p>
+        <p class="text-xs text-gray-400 mt-1">Authorized platform administrator credentials required.</p>
         <form onsubmit="verifyAdminAuth(event)" class="mt-5 space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Admin User ID</label>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Admin ID</label>
             <input type="text" id="admin-id" required placeholder="admin@creatorsink.in"
-              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white">
+              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none">
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-300 mb-1">Password</label>
             <input type="password" id="admin-pass" required placeholder="••••••••"
-              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3 py-2.5 text-sm text-white">
+              class="w-full bg-[#0b0f19] border border-gray-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:border-red-500 focus:outline-none">
           </div>
           <button type="submit" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-lg text-sm mt-2">
-            Sign In to Owner Portal →
+            Access Admin Control Panel →
           </button>
         </form>
       </div>
     </section>
 
-    <!-- 4. PROTECTED ADMIN PANEL -->
+    <!-- ==========================================
+         4. PROTECTED ADMIN CONTROL PANEL
+         ========================================== -->
     <section id="view-admin-panel" class="hidden space-y-5">
       <div class="card p-4 flex justify-between items-center border-red-500/30">
         <div>
-          <span class="text-[11px] font-bold uppercase text-red-400 bg-red-500/10 px-2 py-0.5 rounded">Owner Control Panel</span>
+          <span class="text-[11px] font-bold uppercase text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded">Owner Control Panel</span>
           <h2 class="text-lg font-bold text-white mt-1">Video Review & Payout Manager</h2>
         </div>
-        <button onclick="logoutAdmin()" class="px-3 py-1.5 rounded-lg text-xs bg-gray-800 text-white hover:bg-gray-700">Sign Out Admin</button>
+        <button onclick="logoutAdmin()" class="px-3.5 py-1.5 rounded-lg text-xs bg-gray-800 hover:bg-gray-700 text-white font-semibold">
+          Sign Out Admin
+        </button>
       </div>
 
       <div class="card p-5">
-        <h3 class="text-base font-bold text-white mb-3">Submitted Reels Review Queue</h3>
+        <h3 class="text-base font-bold text-white mb-3">Submitted MP4 Reels Queue</h3>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b border-gray-800 text-[11px] text-gray-400 uppercase">
-                <th class="py-2.5 px-3">ID</th>
-                <th class="py-2.5 px-3">Agent</th>
-                <th class="py-2.5 px-3">Details (Title / Desc / Tags)</th>
-                <th class="py-2.5 px-3">Video File</th>
-                <th class="py-2.5 px-3">Status</th>
-                <th class="py-2.5 px-3">Action</th>
+                <th class="py-3 px-4">ID</th>
+                <th class="py-3 px-4">Agent</th>
+                <th class="py-3 px-4">Title / Desc / Tags</th>
+                <th class="py-3 px-4">MP4 Video</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Action</th>
               </tr>
             </thead>
             <tbody id="admin-queue-body" class="text-sm divide-y divide-gray-800">
@@ -287,11 +429,25 @@
         </div>
       </div>
     </section>
+
   </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-800/80 py-6 px-4 text-xs text-gray-500 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p>© 2026 Creator Sink Operations. All rights reserved.</p>
+      <div class="flex gap-5">
+        <a href="#" onclick="navigateTo('')" class="hover:text-gray-300">Home</a>
+        <a href="#governance" class="hover:text-gray-300">Compliance</a>
+        <a href="https://instagram.com/rain__of_money" target="_blank" class="hover:text-gray-300">Instagram</a>
+        <a href="https://youtube.com" target="_blank" class="hover:text-gray-300">YouTube</a>
+      </div>
+    </div>
+  </footer>
 
   <script>
     // ==========================================
-    // HARDCODED ADMIN CREDENTIALS (EDIT HERE)
+    // ADMIN LOGIN CREDENTIALS (HARDCODED)
     // ==========================================
     const ADMIN_CREDENTIALS = {
       id: "admin@creatorsink.in",
@@ -304,38 +460,36 @@
       "CS-PRO-999"
     ];
 
-    let currentMode = 'signin';
     let registeredAgents = JSON.parse(localStorage.getItem('cs_agents') || '{}');
     let currentAgent = null;
     let isAdminLoggedIn = false;
     let submissions = JSON.parse(localStorage.getItem('cs_submissions') || '[]');
 
-    // URL Route Handler (/admin-login support via path or hash)
+    // URL Router (/admin-login or #admin-login)
     function handleRouting() {
       const path = window.location.pathname.toLowerCase();
       const hash = window.location.hash.toLowerCase();
 
       if (path.includes('/admin-login') || hash.includes('admin-login')) {
-        if (isAdminLoggedIn) {
-          showView('admin-panel');
-          renderAdminQueue();
-        } else {
-          showView('admin-login');
-        }
-        document.getElementById('header-signout-btn').classList.add('hidden');
+        showView(isAdminLoggedIn ? 'admin-panel' : 'admin-login');
+        if (isAdminLoggedIn) renderAdminQueue();
+        document.getElementById('public-nav').classList.add('hidden');
+        document.getElementById('auth-nav').classList.add('hidden');
       } else if (currentAgent) {
         showView('dashboard');
         switchDashboardTab('overview');
         renderAgentData();
-        document.getElementById('header-signout-btn').classList.remove('hidden');
+        document.getElementById('public-nav').classList.add('hidden');
+        document.getElementById('auth-nav').classList.remove('hidden');
       } else {
-        showView('auth');
-        document.getElementById('header-signout-btn').classList.add('hidden');
+        showView('landing');
+        document.getElementById('public-nav').classList.remove('hidden');
+        document.getElementById('auth-nav').classList.add('hidden');
       }
     }
 
     function showView(view) {
-      ['auth', 'dashboard', 'admin-login', 'admin-panel'].forEach(v => {
+      ['landing', 'dashboard', 'admin-login', 'admin-panel'].forEach(v => {
         document.getElementById('view-' + v).classList.add('hidden');
       });
       document.getElementById('view-' + view).classList.remove('hidden');
@@ -353,60 +507,74 @@
     window.onpopstate = handleRouting;
     window.onhashchange = handleRouting;
 
-    function switchAuthMode(mode) {
-      currentMode = mode;
-      const btnIn = document.getElementById('btn-tab-signin');
-      const btnUp = document.getElementById('btn-tab-signup');
+    // Toggle Sign In / Sign Up on Landing Card
+    function togglePortalAuth(mode) {
+      const formIn = document.getElementById('form-signin');
+      const formUp = document.getElementById('form-signup');
+      const title = document.getElementById('portal-title');
+      const subtitle = document.getElementById('portal-subtitle');
+      const badge = document.getElementById('portal-badge');
 
       if (mode === 'signup') {
-        btnUp.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-amber-400 border-b-2 border-amber-500';
-        btnIn.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-gray-500 border-b-2 border-transparent hover:text-gray-300';
-        document.getElementById('auth-tag').innerText = 'New Agent Registration';
-        document.getElementById('auth-title').innerText = 'Create Agent Account';
-        document.getElementById('auth-subtitle').innerText = 'Set your email & password to register your session.';
-        document.getElementById('submit-btn').innerText = 'Register & Create Account →';
+        formIn.classList.add('hidden');
+        formUp.classList.remove('hidden');
+        badge.innerText = 'NEW AGENT REGISTRATION';
+        title.innerText = 'Create Agent Account';
+        subtitle.innerText = 'Register your email, password & license key';
       } else {
-        btnIn.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-amber-400 border-b-2 border-amber-500';
-        btnUp.className = 'flex-1 pb-3 text-xs font-bold uppercase tracking-wider text-gray-500 border-b-2 border-transparent hover:text-gray-300';
-        document.getElementById('auth-tag').innerText = 'Agent Portal Access';
-        document.getElementById('auth-title').innerText = 'Agent Sign In';
-        document.getElementById('auth-subtitle').innerText = 'Enter your registered credentials to proceed.';
-        document.getElementById('submit-btn').innerText = 'Unlock Agent Dashboard →';
+        formUp.classList.add('hidden');
+        formIn.classList.remove('hidden');
+        badge.innerText = 'AGENT ACCESS • STEP 1 OF 3';
+        title.innerText = 'Agent Sign In';
+        subtitle.innerText = 'Enter your registered credentials to proceed';
       }
     }
 
-    function handleAuth(e) {
+    // Handle Sign Up & Save Credentials
+    function handleSignUp(e) {
       e.preventDefault();
-      const emailInput = document.getElementById('input-email').value.trim().toLowerCase();
-      const pwdInput = document.getElementById('input-pass').value.trim();
-      const enteredKey = document.getElementById('input-key').value.trim().toUpperCase();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const pass = document.getElementById('reg-pass').value.trim();
+      const key = document.getElementById('reg-key').value.trim().toUpperCase();
 
-      if (!AUTHORIZED_KEYS.includes(enteredKey)) {
+      if (pass.length < 4) {
+        alert("Password must be at least 4 characters.");
+        return;
+      }
+      if (!AUTHORIZED_KEYS.includes(key)) {
         alert("ACCESS DENIED: Invalid or Unregistered License Key!");
         return;
       }
-
-      if (currentMode === 'signup') {
-        if (registeredAgents[emailInput]) {
-          alert("Agent already registered! Please sign in.");
-          switchAuthMode('signin');
-          return;
-        }
-        registeredAgents[emailInput] = { password: pwdInput, key: enteredKey };
-        localStorage.setItem('cs_agents', JSON.stringify(registeredAgents));
-        alert("Registration successful! You can now sign in.");
-        switchAuthMode('signin');
-      } else {
-        const savedAgent = registeredAgents[emailInput];
-        if (!savedAgent || savedAgent.password !== pwdInput) {
-          alert("Invalid email or password!");
-          return;
-        }
-        currentAgent = emailInput;
-        document.getElementById('display-agent-email').innerText = emailInput;
-        document.getElementById('ref-link-input').value = `https://creatorsink.in/register?ref=${btoa(emailInput).slice(0,8)}`;
-        navigateTo('');
+      if (registeredAgents[email]) {
+        alert("Email already registered! Please Sign In.");
+        togglePortalAuth('signin');
+        return;
       }
+
+      registeredAgents[email] = { password: pass, key: key };
+      localStorage.setItem('cs_agents', JSON.stringify(registeredAgents));
+      alert("Account created & credentials saved! You can now Sign In.");
+      e.target.reset();
+      togglePortalAuth('signin');
+      document.getElementById('login-email').value = email;
+    }
+
+    // Handle Sign In
+    function handleSignIn(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value.trim();
+
+      const savedAgent = registeredAgents[email];
+      if (!savedAgent || savedAgent.password !== pass) {
+        alert("Invalid Email or Password! If you are new, click 'Create an account' below.");
+        return;
+      }
+
+      currentAgent = email;
+      document.getElementById('display-agent-email').innerText = email;
+      document.getElementById('ref-link-input').value = `https://creatorsink.in/?ref=${btoa(email).slice(0,8)}`;
+      navigateTo('');
     }
 
     function logoutAgent() {
@@ -434,6 +602,7 @@
       navigateTo('');
     }
 
+    // Dashboard Tabs
     function switchDashboardTab(tab) {
       ['overview', 'upload', 'referral', 'terms'].forEach(t => {
         document.getElementById('subview-' + t).classList.add('hidden');
@@ -444,8 +613,8 @@
         }
       });
 
-      const subview = document.getElementById('subview-' + tab);
-      if (subview) subview.classList.remove('hidden');
+      const sub = document.getElementById('subview-' + tab);
+      if (sub) sub.classList.remove('hidden');
       const activeBtn = document.getElementById('tab-' + tab);
       if (activeBtn) {
         activeBtn.classList.remove('bg-gray-800', 'text-gray-300');
@@ -453,6 +622,7 @@
       }
     }
 
+    // MP4 Reel Upload & Metadata Submit
     function handleReelSubmit(e) {
       e.preventDefault();
       const fileInput = document.getElementById('reel-file');
@@ -501,19 +671,19 @@
 
       tbody.innerHTML = myReels.map(r => `
         <tr>
-          <td class="py-3 px-3 font-mono text-xs text-gray-400">${r.id}</td>
-          <td class="py-3 px-3">
+          <td class="py-3 px-4 font-mono text-xs text-gray-400">${r.id}</td>
+          <td class="py-3 px-4">
             <div class="font-semibold text-white">${r.title}</div>
-            <div class="text-xs text-gray-500">${r.topic} • <span class="text-amber-400 font-mono">${r.tags || ''}</span></div>
+            <div class="text-xs text-gray-400">${r.topic} • <span class="text-amber-400 font-mono">${r.tags}</span></div>
           </td>
-          <td class="py-3 px-3 text-xs text-gray-300">${r.duration}</td>
-          <td class="py-3 px-3">
+          <td class="py-3 px-4 text-xs text-gray-300">${r.duration}</td>
+          <td class="py-3 px-4">
             <span class="px-2 py-0.5 rounded text-xs font-semibold ${
               r.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-400' :
               r.status === 'Rejected' ? 'bg-red-500/20 text-red-400' : 'bg-amber-500/20 text-amber-400'
             }">${r.status}</span>
           </td>
-          <td class="py-3 px-3 font-bold text-xs ${r.status === 'Approved' ? 'text-emerald-400' : 'text-gray-500'}">
+          <td class="py-3 px-4 font-bold text-xs ${r.status === 'Approved' ? 'text-emerald-400' : 'text-gray-500'}">
             ${r.status === 'Approved' ? '+₹60' : '₹0'}
           </td>
         </tr>
@@ -535,18 +705,18 @@
       }
       tbody.innerHTML = submissions.map((r, idx) => `
         <tr>
-          <td class="py-3 px-3 font-mono text-xs text-gray-400">${r.id}</td>
-          <td class="py-3 px-3 text-xs text-gray-300">${r.agent}</td>
-          <td class="py-3 px-3 text-xs">
+          <td class="py-3 px-4 font-mono text-xs text-gray-400">${r.id}</td>
+          <td class="py-3 px-4 text-xs text-gray-300">${r.agent}</td>
+          <td class="py-3 px-4 text-xs">
             <div class="font-semibold text-white">${r.title} (${r.topic})</div>
-            <div class="text-gray-400 max-w-xs mt-0.5">${r.desc || ''}</div>
-            <div class="text-amber-400 font-mono mt-0.5">${r.tags || ''}</div>
+            <div class="text-gray-400 max-w-xs mt-0.5">${r.desc}</div>
+            <div class="text-amber-400 font-mono mt-0.5">${r.tags}</div>
           </td>
-          <td class="py-3 px-3">
+          <td class="py-3 px-4">
             <a href="${r.fileData}" download="${r.fileName}" class="text-xs text-blue-400 underline">Download ${r.fileName}</a>
           </td>
-          <td class="py-3 px-3 text-xs font-semibold text-amber-400">${r.status}</td>
-          <td class="py-3 px-3 space-x-1">
+          <td class="py-3 px-4 text-xs font-semibold text-amber-400">${r.status}</td>
+          <td class="py-3 px-4 space-x-1">
             <button onclick="updateReelStatus(${idx}, 'Approved')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded text-xs">Approve</button>
             <button onclick="updateReelStatus(${idx}, 'Rejected')" class="bg-red-600 hover:bg-red-500 text-white px-2.5 py-1 rounded text-xs">Reject</button>
           </td>
@@ -560,7 +730,7 @@
       renderAdminQueue();
     }
 
-    // Initialize on load
+    // Initialize Routing
     handleRouting();
   </script>
 </body>

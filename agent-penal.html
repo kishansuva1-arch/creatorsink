@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Panel - Creator Sink</title>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #070a0f;
+      --surface: #0f141c;
+      --surface-2: #161d29;
+      --border: #1f2a3a;
+      --accent: #f59e0b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: rgba(15, 20, 28, 0.9);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .logout-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .logout-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .welcome-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.4rem;
+      color: var(--accent);
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">Verifying session...</div>
+
+  <div id="panel" class="hidden">
+    <nav class="navbar">
+      <div class="brand">Creator Sink • Agent Panel</div>
+      <button id="logoutBtn" class="logout-btn">Sign Out</button>
+    </nav>
+
+    <main class="container">
+      <section class="welcome-card">
+        <div class="user-info">
+          <img id="userAvatar" class="avatar" src="https://via.placeholder.com/48" alt="Avatar" />
+          <div>
+            <h2 id="userName">Agent</h2>
+            <p id="userEmail" style="color: var(--muted); font-size: 0.9rem;">loading...</p>
+          </div>
+        </div>
+        <span class="badge">● Verified Session</span>
+      </section>
+
+      <section class="grid">
+        <div class="card">
+          <h3>Dashboard Status</h3>
+          <p>Aapka secure agent workspace active hai. Yahan aap apne tasks aur updates dekh sakte hain.</p>
+        </div>
+        <div class="card">
+          <h3>Social Media Network</h3>
+          <p>Instagram (@rain_of_money) aur YouTube (Creator Sink Shorts) operations sync ke liye ready hain.</p>
+        </div>
+        <div class="card">
+          <h3>Security</h3>
+          <p>Sirf verified Google login wale users hi is page ko access kar sakte hain.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBU6tS-ZPs2J6fcAHs9KEQ1G93f_84VaGc",
+      authDomain: "creator-sink.firebaseapp.com",
+      projectId: "create-a-sink",
+      storageBucket: "create-a-sink.firebasestorage.app",
+      messagingSenderId: "768743073723",
+      appId: "1:768743073723:web:72714ae38c771468c5469e",
+      measurementId: "G-C4GRQHE1Y1"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    const loading = document.getElementById("loading");
+    const panel = document.getElementById("panel");
+    const userName = document.getElementById("userName");
+    const userEmail = document.getElementById("userEmail");
+    const userAvatar = document.getElementById("userAvatar");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    auth.onAuthStateChanged((user) => {
+      if (!user) {
+        // Agar user logged in nahi hai to landing page par wapas bhej do
+        window.location.href = "/";
+        return;
+      }
+
+      userName.textContent = user.displayName || "Agent";
+      userEmail.textContent = user.email || "";
+      userAvatar.src = user.photoURL || "https://via.placeholder.com/48";
+
+      loading.classList.add("hidden");
+      panel.classList.remove("hidden");
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await auth.signOut();
+      window.location.href = "/";
+    });
+  </script>
+</body>
+</html>

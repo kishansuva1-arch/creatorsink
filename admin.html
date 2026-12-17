@@ -11,9 +11,14 @@
             color: #e2e8f0;
             font-family: 'Inter', sans-serif;
         }
-        .filter-btn.active {
+        .section-tab.active {
             background-color: #f59e0b;
             color: #000000;
+            border-color: #f59e0b;
+        }
+        .filter-btn.active {
+            background-color: #1e293b;
+            color: #f59e0b;
             border-color: #f59e0b;
         }
     </style>
@@ -44,50 +49,109 @@
     <!-- Main Container -->
     <main class="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto space-y-6">
 
-        <!-- Stats Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                <p class="text-xs text-slate-400 mb-1">Pending Approval</p>
-                <h3 class="text-3xl font-bold text-amber-400" id="count-pending">0</h3>
+        <!-- Section Switcher (Reels vs Payments) -->
+        <div class="flex flex-wrap gap-3 border-b border-slate-800 pb-4">
+            <button onclick="switchSection('reels')" id="tab-btn-reels" class="section-tab active px-5 py-2.5 text-sm font-bold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">
+                🎬 Manage Reels (<span id="badge-pending-reels">0</span>)
+            </button>
+            <button onclick="switchSection('payments')" id="tab-btn-payments" class="section-tab px-5 py-2.5 text-sm font-bold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">
+                💳 ₹500 Payments (<span id="badge-pending-payments">0</span>)
+            </button>
+        </div>
+
+        <!-- ===================== SECTION 1: REELS ===================== -->
+        <div id="section-reels" class="space-y-6">
+            <!-- Reels Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                    <p class="text-xs text-slate-400 mb-1">Pending Reels</p>
+                    <h3 class="text-3xl font-bold text-amber-400" id="count-pending">0</h3>
+                </div>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                    <p class="text-xs text-slate-400 mb-1">Approved Reels</p>
+                    <h3 class="text-3xl font-bold text-emerald-400" id="count-approved">0</h3>
+                </div>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                    <p class="text-xs text-slate-400 mb-1">Rejected Reels</p>
+                    <h3 class="text-3xl font-bold text-red-400" id="count-rejected">0</h3>
+                </div>
             </div>
-            <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                <p class="text-xs text-slate-400 mb-1">Approved Reels</p>
-                <h3 class="text-3xl font-bold text-emerald-400" id="count-approved">0</h3>
+
+            <!-- Reels Filter Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="setReelFilter('pending')" id="reel-filter-pending" class="filter-btn active px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Pending</button>
+                <button onclick="setReelFilter('approved')" id="reel-filter-approved" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Approved</button>
+                <button onclick="setReelFilter('rejected')" id="reel-filter-rejected" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Rejected</button>
+                <button onclick="setReelFilter('all')" id="reel-filter-all" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">All Reels</button>
             </div>
-            <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                <p class="text-xs text-slate-400 mb-1">Rejected Reels</p>
-                <h3 class="text-3xl font-bold text-red-400" id="count-rejected">0</h3>
+
+            <!-- Reels Table -->
+            <div class="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                            <tr>
+                                <th class="px-5 py-4">Date</th>
+                                <th class="px-5 py-4">Agent</th>
+                                <th class="px-5 py-4">Topic & Details</th>
+                                <th class="px-5 py-4">File</th>
+                                <th class="px-5 py-4">Status</th>
+                                <th class="px-5 py-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-800 text-slate-300">
+                            <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Loading reels...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
-        <!-- Filter Buttons -->
-        <div class="flex flex-wrap items-center gap-2">
-            <button onclick="setFilter('pending')" id="filter-pending" class="filter-btn active px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Pending</button>
-            <button onclick="setFilter('approved')" id="filter-approved" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Approved</button>
-            <button onclick="setFilter('rejected')" id="filter-rejected" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Rejected</button>
-            <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">All Reels</button>
-        </div>
+        <!-- ===================== SECTION 2: ₹500 PAYMENTS ===================== -->
+        <div id="section-payments" class="hidden space-y-6">
+            <!-- Payment Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                    <p class="text-xs text-slate-400 mb-1">Pending Payments</p>
+                    <h3 class="text-3xl font-bold text-amber-400" id="pay-count-pending">0</h3>
+                </div>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                    <p class="text-xs text-slate-400 mb-1">Approved Agents</p>
+                    <h3 class="text-3xl font-bold text-emerald-400" id="pay-count-approved">0</h3>
+                </div>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                    <p class="text-xs text-slate-400 mb-1">Rejected Payments</p>
+                    <h3 class="text-3xl font-bold text-red-400" id="pay-count-rejected">0</h3>
+                </div>
+            </div>
 
-        <!-- Reels List Table -->
-        <div class="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
-                        <tr>
-                            <th class="px-5 py-4">Date</th>
-                            <th class="px-5 py-4">Agent</th>
-                            <th class="px-5 py-4">Topic & Details</th>
-                            <th class="px-5 py-4">File</th>
-                            <th class="px-5 py-4">Status</th>
-                            <th class="px-5 py-4 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin-table-body" class="divide-y divide-slate-800 text-slate-300">
-                        <tr>
-                            <td colspan="6" class="px-5 py-8 text-center text-slate-500">Loading reels...</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Payment Filter Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="setPayFilter('pending')" id="pay-filter-pending" class="filter-btn active px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Pending</button>
+                <button onclick="setPayFilter('approved')" id="pay-filter-approved" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Approved</button>
+                <button onclick="setPayFilter('rejected')" id="pay-filter-rejected" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Rejected</button>
+                <button onclick="setPayFilter('all')" id="pay-filter-all" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">All Payments</button>
+            </div>
+
+            <!-- Payments Table -->
+            <div class="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                            <tr>
+                                <th class="px-5 py-4">Date</th>
+                                <th class="px-5 py-4">Agent & Email</th>
+                                <th class="px-5 py-4">Amount</th>
+                                <th class="px-5 py-4">12-Digit UTR / Proof</th>
+                                <th class="px-5 py-4">Status</th>
+                                <th class="px-5 py-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payments-table-body" class="divide-y divide-slate-800 text-slate-300">
+                            <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Loading payments...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -114,7 +178,10 @@
         const db = getFirestore(app);
 
         let allReels = [];
-        let currentFilter = 'pending';
+        let currentReelFilter = 'pending';
+
+        let allPayments = [];
+        let currentPayFilter = 'pending';
 
         // 1. Auth Gate
         onAuthStateChanged(auth, (user) => {
@@ -124,10 +191,11 @@
                 document.getElementById('admin-email').textContent = user.email;
                 document.getElementById('auth-loader').classList.add('hidden');
                 listenToReels();
+                listenToPayments();
             }
         });
 
-        // 2. Real-time Firestore Listener
+        // 2. Real-time Firestore Listener: REELS
         function listenToReels() {
             onSnapshot(collection(db, "reels"), (snapshot) => {
                 allReels = [];
@@ -145,24 +213,53 @@
                 document.getElementById('count-pending').textContent = pending;
                 document.getElementById('count-approved').textContent = approved;
                 document.getElementById('count-rejected').textContent = rejected;
+                document.getElementById('badge-pending-reels').textContent = pending;
 
-                renderTable();
+                renderReelsTable();
             }, (error) => {
                 document.getElementById('admin-table-body').innerHTML = `
-                    <tr><td colspan="6" class="px-5 py-8 text-center text-red-400">Error loading data: ${error.message}</td></tr>
+                    <tr><td colspan="6" class="px-5 py-8 text-center text-red-400">Error loading reels: ${error.message}</td></tr>
                 `;
             });
         }
 
-        // 3. Render Table Based on Filter
-        function renderTable() {
+        // 3. Real-time Firestore Listener: ₹500 PAYMENTS
+        function listenToPayments() {
+            onSnapshot(collection(db, "payments"), (snapshot) => {
+                allPayments = [];
+                let pending = 0, approved = 0, rejected = 0;
+
+                snapshot.forEach((docSnap) => {
+                    const data = { id: docSnap.id, ...docSnap.data() };
+                    const status = data.status || 'pending';
+                    if (status === 'pending') pending++;
+                    else if (status === 'approved') approved++;
+                    else if (status === 'rejected') rejected++;
+                    allPayments.push(data);
+                });
+
+                document.getElementById('pay-count-pending').textContent = pending;
+                document.getElementById('pay-count-approved').textContent = approved;
+                document.getElementById('pay-count-rejected').textContent = rejected;
+                document.getElementById('badge-pending-payments').textContent = pending;
+
+                renderPaymentsTable();
+            }, (error) => {
+                document.getElementById('payments-table-body').innerHTML = `
+                    <tr><td colspan="6" class="px-5 py-8 text-center text-red-400">Error loading payments: ${error.message}</td></tr>
+                `;
+            });
+        }
+
+        // 4. Render REELS Table
+        function renderReelsTable() {
             const tbody = document.getElementById('admin-table-body');
-            const filtered = currentFilter === 'all'
+            const filtered = currentReelFilter === 'all'
                 ? allReels
-                : allReels.filter(r => (r.status || 'pending') === currentFilter);
+                : allReels.filter(r => (r.status || 'pending') === currentReelFilter);
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Koi ${currentFilter} reel nahi mili.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Koi ${currentReelFilter} reel nahi mili.</td></tr>`;
                 return;
             }
 
@@ -187,14 +284,10 @@
                         </td>
                         <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
                             ${status !== 'approved' ? `
-                                <button onclick="updateStatus('${reel.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">
-                                    Approve
-                                </button>
+                                <button onclick="updateDocStatus('reels', '${reel.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">Approve</button>
                             ` : ''}
                             ${status !== 'rejected' ? `
-                                <button onclick="updateStatus('${reel.id}', 'rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg transition">
-                                    Reject
-                                </button>
+                                <button onclick="updateDocStatus('reels', '${reel.id}', 'rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg transition">Reject</button>
                             ` : ''}
                         </td>
                     </tr>
@@ -202,24 +295,85 @@
             }).join('');
         }
 
-        // 4. Update Reel Status in Firestore
-        window.updateStatus = async function(docId, newStatus) {
+        // 5. Render PAYMENTS Table
+        function renderPaymentsTable() {
+            const tbody = document.getElementById('payments-table-body');
+            const filtered = currentPayFilter === 'all'
+                ? allPayments
+                : allPayments.filter(p => (p.status || 'pending') === currentPayFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Koi ${currentPayFilter} payment nahi mila.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(pay => {
+                const status = pay.status || 'pending';
+                let badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                if (status === 'approved') badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                if (status === 'rejected') badgeClass = "bg-red-500/10 text-red-400 border-red-500/20";
+
+                return `
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="px-5 py-4 whitespace-nowrap text-xs text-slate-400">${pay.date || '-'}</td>
+                        <td class="px-5 py-4">
+                            <p class="font-medium text-white">${pay.agentName || 'Agent'}</p>
+                            <p class="text-xs text-slate-400">${pay.email || '-'}</p>
+                        </td>
+                        <td class="px-5 py-4 font-bold text-emerald-400">₹${pay.amount || 500}</td>
+                        <td class="px-5 py-4">
+                            <p class="font-mono text-sm font-bold text-amber-400">${pay.utr || '-'}</p>
+                            <p class="text-xs text-slate-500 mt-0.5">File: ${pay.fileName || 'receipt.jpg'}</p>
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="px-2.5 py-1 text-xs rounded-full border capitalize ${badgeClass}">${status}</span>
+                        </td>
+                        <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
+                            ${status !== 'approved' ? `
+                                <button onclick="updateDocStatus('payments', '${pay.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">Verify & Approve</button>
+                            ` : ''}
+                            ${status !== 'rejected' ? `
+                                <button onclick="updateDocStatus('payments', '${pay.id}', 'rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg transition">Reject</button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 6. Update Status in Firestore (Works for both Reels & Payments)
+        window.updateDocStatus = async function(collectionName, docId, newStatus) {
             try {
-                await updateDoc(doc(db, "reels", docId), { status: newStatus });
+                await updateDoc(doc(db, collectionName, docId), { status: newStatus });
             } catch (err) {
                 alert("Status update failed: " + err.message);
             }
         };
 
-        // 5. Filter Switcher
-        window.setFilter = function(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`filter-${filter}`).classList.add('active');
-            renderTable();
+        // 7. Section Switcher
+        window.switchSection = function(section) {
+            document.getElementById('section-reels').classList.toggle('hidden', section !== 'reels');
+            document.getElementById('section-payments').classList.toggle('hidden', section !== 'payments');
+            document.getElementById('tab-btn-reels').classList.toggle('active', section === 'reels');
+            document.getElementById('tab-btn-payments').classList.toggle('active', section === 'payments');
         };
 
-        // 6. Sign Out
+        // 8. Filter Switchers
+        window.setReelFilter = function(filter) {
+            currentReelFilter = filter;
+            document.querySelectorAll('[id^="reel-filter-"]').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`reel-filter-${filter}`).classList.add('active');
+            renderReelsTable();
+        };
+
+        window.setPayFilter = function(filter) {
+            currentPayFilter = filter;
+            document.querySelectorAll('[id^="pay-filter-"]').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`pay-filter-${filter}`).classList.add('active');
+            renderPaymentsTable();
+        };
+
+        // 9. Sign Out
         window.signOutAdmin = function() {
             signOut(auth).then(() => {
                 window.location.href = "https://creatorsink.in/";

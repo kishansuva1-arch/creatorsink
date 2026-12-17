@@ -402,6 +402,7 @@
       try {
         await auth.signInWithPopup(provider);
       } catch (err) {
+        window.location.href = "agent-panel/";
         // Fallback to redirect on strict mobile browsers
         if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
           setStatus("Redirecting to Google Sign-In...", "success");

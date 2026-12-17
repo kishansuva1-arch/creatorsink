@@ -1,185 +1,341 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CreatorSink — Agent Portal</title>
+  <title>Creator Sink — Next-Gen Digital Media & Client Operations Hub</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --card: #131823;
-      --border: #232b3a;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+      --bg: #070a0f;
+      --surface: #0f141c;
+      --surface-2: #161d28;
+      --border: #1f2a3a;
+      --accent: #ff8c00;
+      --accent-hover: #ff9e24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --green: #10b981;
       --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-    header {
-      padding: 16px 24px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; background: #0f131c;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Navbar */
+    .navbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 5%; border-bottom: 1px solid var(--border);
+      background: rgba(7, 10, 15, 0.92); backdrop-filter: blur(10px);
+      position: sticky; top: 0; z-index: 50; flex-wrap: wrap; gap: 12px;
     }
-    .logo { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
-    .logo span { color: var(--accent); }
-    .container { max-width: 520px; width: 92%; margin: 40px auto; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+    .brand-badge {
+      background: var(--accent); color: #000; width: 30px; height: 30px;
+      border-radius: 8px; display: grid; place-items: center; font-weight: 900; font-size: 0.9rem;
+    }
+    .nav-links { display: flex; gap: 18px; font-size: 0.88rem; color: var(--muted); flex-wrap: wrap; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* Container */
+    .container { max-width: 1180px; margin: 0 auto; padding: 36px 5%; }
+    .hidden { display: none !important; }
+
+    /* Split Hero Landing */
+    .hero-grid {
+      display: grid; grid-template-columns: 1.25fr 0.9fr; gap: 36px; align-items: start;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.78rem; color: var(--green);
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .status-dot { width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
+    .hero-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.12; margin-bottom: 16px; }
+    .hero-desc { color: var(--muted); font-size: 0.98rem; max-width: 560px; margin-bottom: 26px; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 14px; border-radius: 12px;
+    }
+    .stat-card h3 { font-size: 1.25rem; color: var(--accent); margin-bottom: 2px; }
+    .stat-card p { font-size: 0.78rem; color: var(--muted); }
+
+    .social-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .social-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 12px 14px; border-radius: 12px; display: block; transition: 0.2s;
+    }
+    .social-pill:hover { border-color: var(--accent); }
+    .social-pill small { display: block; font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .social-pill strong { font-size: 0.9rem; color: var(--text); }
+
+    /* Auth Card */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
     }
-    h1, h2 { margin-bottom: 10px; }
-    p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
-    .btn {
-      width: 100%; padding: 14px; border: none; border-radius: 8px;
-      background: var(--accent); color: #000; font-weight: 700; font-size: 16px;
+    .auth-card { text-align: center; }
+    .portal-tag {
+      display: inline-block; font-size: 0.72rem; color: var(--accent);
+      background: rgba(255, 140, 0, 0.12); border: 1px solid rgba(255, 140, 0, 0.3);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .auth-card h2 { font-size: 1.35rem; margin-bottom: 6px; }
+    .auth-card .sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+
+    /* Google OAuth Button */
+    .btn-google {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: #ffffff; color: #111827; border: none; border-radius: 10px;
+      padding: 13px 16px; font-size: 0.95rem; font-weight: 700; cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-google:hover { background: #e5e7eb; }
+    .btn-primary {
+      width: 100%; background: var(--accent); color: #000; border: none;
+      border-radius: 10px; padding: 13px; font-size: 0.95rem; font-weight: 700;
       cursor: pointer; transition: 0.2s;
     }
-    .btn:hover { background: var(--accent-hover); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-big { font-size: 20px; padding: 18px; margin-top: 10px; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled, .btn-google:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-outline {
-      background: transparent; border: 1px solid var(--border); color: var(--text);
-      padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 14px; font-size: 0.84rem; cursor: pointer;
     }
-    .input-group { margin-bottom: 16px; }
-    label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--muted); }
-    input[type="text"], input[type="email"] {
-      width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0b0e14; color: var(--text); font-size: 15px;
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    .msg { font-size: 0.82rem; margin-top: 12px; min-height: 18px; }
+    .msg.error { color: var(--red); }
+    .msg.ok { color: var(--green); }
+
+    /* Info Grid below Hero */
+    .info-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 32px;
     }
-    .hidden { display: none !important; }
-    .badge-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
-    .badge {
-      background: #0b0e14; border: 1px solid var(--border); padding: 12px 8px;
-      border-radius: 8px; text-align: center;
+    .info-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
     }
-    .badge strong { display: block; color: var(--green); font-size: 15px; }
-    .badge span { font-size: 11px; color: var(--muted); }
-    .terms-box {
-      background: #0b0e14; border: 1px solid var(--border); padding: 14px;
-      border-radius: 8px; max-height: 180px; overflow-y: auto; font-size: 13px;
-      color: var(--muted); margin-bottom: 16px; line-height: 1.6;
+    .info-card h4 { color: var(--accent); margin-bottom: 8px; font-size: 1rem; }
+    .info-card p { color: var(--muted); font-size: 0.86rem; }
+
+    /* Focused Modal/Step Views (Terms & Secret Key) */
+    .step-wrap { max-width: 520px; margin: 28px auto; }
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px; text-align: left;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.85rem; color: var(--muted);
     }
-    .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-size: 14px; }
-    .checkbox-row input { width: 18px; height: 18px; accent-color: var(--accent); }
-    .status-bar {
+    .check-row input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
+    input[type="text"] {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 0.95rem;
+      margin-bottom: 12px; outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    /* Dashboard */
+    .dash-head {
       display: flex; justify-content: space-between; align-items: center;
-      background: #0b0e14; padding: 12px; border-radius: 8px; margin-bottom: 18px;
-      border: 1px solid var(--border); font-size: 13px;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 22px;
     }
-    .msg { font-size: 13px; margin-top: 12px; color: var(--accent); text-align: center; }
-    .loader { text-align: center; padding: 30px 0; color: var(--muted); }
+    .dash-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 22px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    .badge-ok {
+      background: rgba(16, 185, 129, 0.15); color: var(--green);
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .hero-grid, .info-grid { grid-template-columns: 1fr; }
+      .dash-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .stats-row, .social-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="logo">Creator<span>Sink</span></div>
-    <button id="headerLogoutBtn" class="btn-outline hidden" onclick="logoutAgent()">Sign Out</button>
-  </header>
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="#" class="brand">
+      <span class="brand-badge">CS</span>
+      <span>Creator Sink</span>
+    </a>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#about">About Us</a>
+      <a href="https://instagram.com/rain__of_money" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://youtube.com" target="_blank" rel="noopener">YouTube</a>
+      <button id="logoutBtn" class="btn-outline hidden" onclick="handleLogout()">Logout</button>
+    </div>
+  </nav>
 
-  <div class="container">
+  <!-- 1. LANDING PAGE (SPLIT LAYOUT) -->
+  <main id="view-landing" class="container">
+    <div class="hero-grid" id="home">
+      <!-- Left Content -->
+      <div>
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          System Active • Remote Agent Onboarding Open
+        </div>
+        <h1 class="hero-title">Next-Gen Digital Media<br />&amp; Client Operations Hub</h1>
+        <p class="hero-desc">
+          Creator Sink एक आधुनिक डिजिटल मीडिया और क्लाइंट मैनेजमेंट नेटवर्क है। हम अपने आधिकारिक Instagram और YouTube चैनल्स के साथ-साथ वेरिफाइड एजेंट्स को एक सुरक्षित वर्क-फ्रॉम-होम डैशबोर्ड प्रदान करते हैं।
+        </p>
 
-    <!-- LOADING STATE -->
-    <div id="view-loading" class="card loader">
-      Checking authentication status...
+        <div class="stats-row">
+          <div class="stat-card"><h3>100%</h3><p>Remote Workflow</p></div>
+          <div class="stat-card"><h3>24/7</h3><p>Live Cloud Sync</p></div>
+          <div class="stat-card"><h3>Verified</h3><p>Key-Based Access</p></div>
+        </div>
+
+        <div class="social-row">
+          <a href="https://instagram.com/rain__of_money" target="_blank" rel="noopener" class="social-pill">
+            <small>Official Instagram</small>
+            <strong>@rain__of_money →</strong>
+          </a>
+          <a href="https://youtube.com" target="_blank" rel="noopener" class="social-pill">
+            <small>Official YouTube</small>
+            <strong>Creator Sink Shorts →</strong>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Auth Card (Google OAuth) -->
+      <div class="card auth-card">
+        <span class="portal-tag">Agent Portal</span>
+        <h2>Agent Login</h2>
+        <p class="sub">अपने डैशबोर्ड में प्रवेश करने के लिए Google अकाउंट से लॉग इन करें</p>
+
+        <button id="googleLoginBtn" class="btn-google" onclick="handleGoogleLogin()">
+          <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+            <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+            <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+          </svg>
+          Continue with Google
+        </button>
+
+        <div id="authMsg" class="msg"></div>
+        <p style="font-size:0.75rem; color:var(--muted); margin-top:16px;">
+          लॉगिन के बाद Terms &amp; Conditions और Secret Key वेरिफिकेशन पूरा करना अनिवार्य है।
+        </p>
+      </div>
     </div>
 
-    <!-- 1. LANDING VIEW (creatorsink.in) -->
-    <section id="view-landing" class="card hidden">
-      <h1>CreatorSink Media Hub</h1>
-      <p>100% Work From Home digital operations. Manage reels, track daily targets, and earn directly per verified submission.</p>
-      <div class="badge-grid">
-        <div class="badge"><strong>100%</strong><span>Work From Home</span></div>
-        <div class="badge"><strong>₹60</strong><span>Per Reel</span></div>
-        <div class="badge"><strong>₹499</strong><span>Single Referral</span></div>
+    <!-- Bottom Info Cards -->
+    <div class="info-grid" id="about">
+      <div class="info-card">
+        <h4>About Creator Sink</h4>
+        <p>हम डिजिटल कंटेंट क्रिएशन और क्लाइंट सपोर्ट ऑपरेशंस को एक पारदर्शी और सुरक्षित क्लाउड सिस्टम के माध्यम से संचालित करते हैं।</p>
       </div>
-      <button class="btn btn-big" onclick="goToSignUp()">Start Earning →</button>
-    </section>
+      <div class="info-card">
+        <h4>Social Media Network</h4>
+        <p>हमारे Instagram और YouTube चैनल्स पर फाइनेंस, मार्केट अपडेट्स और ट्रेंडिंग स्टोरीज लाखों दर्शकों तक पहुँचती हैं।</p>
+      </div>
+      <div class="info-card">
+        <h4>Strict Quality &amp; Security</h4>
+        <p>हर एजेंट को यूनीक की, सिंगल-डिवाइस लॉक और 7-डे एक्टिविटी मॉनिटरिंग के साथ सुरक्षित डैशबोर्ड एक्सेस दिया जाता है।</p>
+      </div>
+    </div>
+  </main>
 
-    <!-- 2. AGENT SIGN UP VIEW (creatorsink.in/agent-panel) -->
-    <section id="view-signup" class="card hidden">
-      <h2>Create Agent Account</h2>
-      <p>Register with your Gmail address to join the Agent Panel.</p>
-      <form onsubmit="handleSignUp(event)">
-        <div class="input-group">
-          <label>Full Name</label>
-          <input type="text" id="regName" required placeholder="Enter your full name" />
-        </div>
-        <div class="input-group">
-          <label>Gmail Address (@gmail.com)</label>
-          <input type="email" id="regEmail" required placeholder="example@gmail.com" />
-        </div>
-        <button type="submit" id="signupBtn" class="btn">Register & Continue to Login</button>
-      </form>
-      <p style="margin-top:16px; text-align:center;">
-        Already registered? <a href="#" style="color:var(--accent);" onclick="showView('view-login')">Agent Sign In</a>
+  <!-- 2. TERMS & CONDITIONS VIEW -->
+  <section id="view-terms" class="container hidden">
+    <div class="step-wrap card">
+      <span class="portal-tag">Step 1 of 2</span>
+      <h2 style="margin-bottom:6px;">Terms &amp; Conditions</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:18px;">
+        आगे बढ़ने से पहले नीचे दी गई दोनों शर्तों से सहमति ज़रूरी है।
       </p>
-      <div id="signupMsg" class="msg"></div>
-    </section>
 
-    <!-- 3. AGENT LOGIN (FIREBASE EMAIL LINK / OTP VERIFICATION) -->
-    <section id="view-login" class="card hidden">
-      <h2>Agent Sign In</h2>
-      <p>Enter your registered Gmail. We will send an instant verification link to your Gmail inbox.</p>
-      <form onsubmit="sendVerificationLink(event)">
-        <div class="input-group">
-          <label>Registered Gmail</label>
-          <input type="email" id="loginEmail" required placeholder="example@gmail.com" />
-        </div>
-        <button type="submit" id="sendLinkBtn" class="btn">Send Verification Link to Gmail</button>
-      </form>
-      <p style="margin-top:16px; text-align:center;">
-        New agent? <a href="#" style="color:var(--accent);" onclick="goToSignUp()">Create an account</a>
+      <label class="check-row">
+        <input type="checkbox" id="chk1" onchange="updateTermsBtn()" />
+        <span>मैं गोपनीयता, सिंगल-डिवाइस नियम और 7-दिन इनएक्टिविटी एक्सपायरी नीति से सहमत हूँ।</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="chk2" onchange="updateTermsBtn()" />
+        <span>मैं समझता हूँ कि 1 महीने नियमित काम करने पर रिफंडेबल फीस की शर्त लागू होती है।</span>
+      </label>
+
+      <button id="termsBtn" class="btn-primary" disabled onclick="acceptTerms()">Agree &amp; Continue</button>
+      <div id="termsMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- 3. SECRET KEY VERIFICATION VIEW -->
+  <section id="view-key" class="container hidden">
+    <div class="step-wrap card">
+      <span class="portal-tag">Step 2 of 2</span>
+      <h2 style="margin-bottom:6px;">Secret Key Verification</h2>
+      <p style="font-size:0.85rem; color:var(--muted); margin-bottom:16px;">
+        अपना रजिस्टर्ड ईमेल (<strong id="keyUserEmail" style="color:var(--text);"></strong>) WhatsApp/Telegram पर भेजकर अपनी Secret Key प्राप्त करें और नीचे डालें।
       </p>
-      <div id="loginMsg" class="msg"></div>
-    </section>
 
-    <!-- 4. FIRST-TIME TERMS & CONDITIONS VIEW -->
-    <section id="view-terms" class="card hidden">
-      <h2>Agent Terms & Conditions</h2>
-      <p>Please read and accept the operational rules before accessing your dashboard (Required only on your first login).</p>
-      <div class="terms-box">
-        1. <strong>Hardware-Bound Session:</strong> Each agent account is bound to a single authorized browser/device.<br><br>
-        2. <strong>7-Day Activity Guard:</strong> Accounts inactive for more than 7 consecutive days are automatically revoked.<br><br>
-        3. <strong>Daily Target & Quality:</strong> Only original, non-copyrighted reels meeting compliance guidelines qualify for ₹60/reel payout.<br><br>
-        4. <strong>Confidentiality:</strong> Sharing internal dashboard credentials or client assets is strictly prohibited.
-      </div>
-      <div class="checkbox-row">
-        <input type="checkbox" id="termsCheckbox" onchange="toggleTermsBtn()" />
-        <label for="termsCheckbox" style="margin:0; color:var(--text);">I have read and agree to the Terms & Conditions.</label>
-      </div>
-      <button id="acceptTermsBtn" class="btn" disabled onclick="acceptTerms()">Accept & Enter Dashboard</button>
-    </section>
+      <input type="text" id="secretKeyInput" placeholder="Enter your Secret Key" />
+      <button id="verifyKeyBtn" class="btn-primary" onclick="verifySecretKey()">Verify &amp; Open Dashboard</button>
+      <div id="keyMsg" class="msg"></div>
+    </div>
+  </section>
 
-    <!-- 5. AGENT DASHBOARD VIEW -->
-    <section id="view-dashboard" class="card hidden">
-      <div class="status-bar">
-        <div>Agent: <strong id="dashUserEmail" style="color:var(--accent);"></strong></div>
-        <div style="color:var(--green);">● Active</div>
+  <!-- 4. AGENT DASHBOARD -->
+  <section id="view-dashboard" class="container hidden">
+    <div class="dash-head">
+      <div>
+        <h2 id="dashWelcome">Agent Dashboard</h2>
+        <p style="font-size:0.84rem; color:var(--muted);" id="dashEmail"></p>
       </div>
-      <h2>Overview & Tracker</h2>
-      <p>Daily Task Target: <strong>20 Reels / Day</strong></p>
-      <div class="badge-grid">
-        <div class="badge"><strong>₹60</strong><span>Per Reel Rate</span></div>
-        <div class="badge"><strong>₹499</strong><span>Referral Bonus</span></div>
-        <div class="badge"><strong>100%</strong><span>Remote WFH</span></div>
+      <span class="badge-ok">● Verified Active Session</span>
+    </div>
+
+    <div class="dash-stats">
+      <div class="stat-card"><h3>0</h3><p>Total Leads</p></div>
+      <div class="stat-card"><h3>₹60</h3><p>Per Reel Rate</p></div>
+      <div class="stat-card"><h3>₹400</h3><p>High-Tier Referral</p></div>
+      <div class="stat-card"><h3>7 Days</h3><p>Activity Window</p></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px; font-size:1.05rem;">Live Submissions Tracker</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Task / Platform</th>
+              <th>Status</th>
+              <th>Payout</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="4" style="color:var(--muted); text-align:center; padding:24px;">
+                अभी कोई सबमिशन नहीं है। नया टास्क अपलोड होते ही यहाँ दिखाई देगा।
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-      <button class="btn" onclick="alert('Upload Reels module ready!')">+ Submit New Reel</button>
-    </section>
+    </div>
+  </section>
 
-  </div>
-
-  <!-- Firebase Modular SDK (v10.12.2) -->
+  <!-- FIREBASE MODULE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
       getAuth,
-      sendSignInLinkToEmail,
-      isSignInWithEmailLink,
-      signInWithEmailLink,
+      GoogleAuthProvider,
+      signInWithPopup,
       onAuthStateChanged,
       signOut
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -192,231 +348,138 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // =========================================================================
-    // [ज़रूरी]: यहाँ अपने Firebase Console -> Project Settings -> Web App से कॉपी किया गया Config पेस्ट करें
-    // =========================================================================
     const firebaseConfig = {
-      // Import the functions you need from the SDKs you need
-import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyDudkJn9HgcRToIY48GozXZcNtjL5tteIE",
-  authDomain: "create-a-sink.firebaseapp.com",
-  projectId: "create-a-sink",
-  storageBucket: "create-a-sink.firebasestorage.app",
-  messagingSenderId: "768743073723",
-  appId: "1:768743073723:web:72714ae38c771468c5469e",
-  measurementId: "G-C4GRQHE1Y1"
-};
-
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);"
+      apiKey: "AIzaSyDuGkNvHcgRToY40XzhCKzJLjsTt1E",
+      authDomain: "create-a-sink.firebaseapp.com",
+      projectId: "create-a-sink",
+      storageBucket: "create-a-sink.firebasestorage.app",
+      messagingSenderId: "768743073723",
+      appId: "1:768743073723:web:7714ae3c771486c54569e",
+      measurementId: "G-CA6QRQHEYI"
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
 
-    // व्यू बदलने का फंक्शन
-    window.showView = function(viewId) {
-      ['view-loading', 'view-landing', 'view-signup', 'view-login', 'view-terms', 'view-dashboard'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
+    function showView(id) {
+      ["view-landing", "view-terms", "view-key", "view-dashboard"].forEach(v => {
+        document.getElementById(v).classList.add("hidden");
       });
-      document.getElementById(viewId).classList.remove('hidden');
-
-      const logoutBtn = document.getElementById('headerLogoutBtn');
-      if (viewId === 'view-dashboard') {
-        logoutBtn.classList.remove('hidden');
-      } else {
-        logoutBtn.classList.add('hidden');
-      }
-    };
-
-    // "Start Earning" क्लिक -> URL को /agent-panel पर बदलकर सीधे Sign Up पेज खोलना
-    window.goToSignUp = function() {
-      window.history.pushState({}, '', '/agent-panel');
-      showView('view-signup');
-    };
-
-    // 1. Sign Up हैंडलर -> Firestore में एजेंट का नाम सेव करके तुरंत Login पेज पर भेजना
-    window.handleSignUp = async function(e) {
-      e.preventDefault();
-      const name = document.getElementById('regName').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      const btn = document.getElementById('signupBtn');
-      const msg = document.getElementById('signupMsg');
-
-      if (!email.endsWith('@gmail.com')) {
-        msg.innerText = 'Please enter a valid @gmail.com address.';
-        return;
-      }
-
-      btn.disabled = true;
-      msg.innerText = 'Creating agent profile...';
-
-      try {
-        const userRef = doc(db, "users", email);
-        const snap = await getDoc(userRef);
-
-        if (!snap.exists()) {
-          await setDoc(userRef, {
-            name: name,
-            email: email,
-            termsAccepted: false,
-            createdAt: serverTimestamp()
-          });
-        }
-
-        // रजिस्टर होते ही तुरंत Login पेज पर भेजें और Gmail भर दें
-        document.getElementById('loginEmail').value = email;
-        document.getElementById('loginMsg').innerText = 'Registration complete! Click below to get your Gmail login link.';
-        showView('view-login');
-      } catch (err) {
-        console.error(err);
-        msg.innerText = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    // 2. Gmail पर Firebase Verification Link भेजना
-    window.sendVerificationLink = async function(e) {
-      e.preventDefault();
-      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
-      const btn = document.getElementById('sendLinkBtn');
-      const msg = document.getElementById('loginMsg');
-
-      if (!email.endsWith('@gmail.com')) {
-        msg.innerText = 'Only @gmail.com addresses are allowed.';
-        return;
-      }
-
-      btn.disabled = true;
-      msg.innerText = 'Sending verification link to your Gmail...';
-
-      const actionCodeSettings = {
-        // लिंक पर क्लिक करने के बाद यूज़र वापस इसी पेज पर आएगा
-        url: window.location.origin + '/agent-panel',
-        handleCodeInApp: true
-      };
-
-      try {
-        await sendSignInLinkToEmail(auth, email, actionCodeSettings);
-        window.localStorage.setItem('emailForSignIn', email);
-        msg.style.color = 'var(--green)';
-        msg.innerText = `Verification link sent to ${email}! Open your Gmail and click the link to sign in.`;
-      } catch (err) {
-        console.error(err);
-        msg.style.color = 'var(--red)';
-        msg.innerText = 'Failed to send link: ' + err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    // 3. जब यूज़र Gmail से लिंक पर क्लिक करके वापस आए, तो लिंक वेरीफाई करना
-    async function completeEmailLinkSignIn() {
-      if (isSignInWithEmailLink(auth, window.location.href)) {
-        let email = window.localStorage.getItem('emailForSignIn');
-        if (!email) {
-          email = window.prompt('Please confirm your Gmail address to complete sign-in:');
-        }
-        try {
-          await signInWithEmailLink(auth, email.trim().toLowerCase(), window.location.href);
-          window.localStorage.removeItem('emailForSignIn');
-          // URL साफ़ करें ताकि रीफ़्रेश करने पर दोबारा लिंक न चले
-          window.history.replaceState({}, document.title, '/agent-panel');
-        } catch (err) {
-          console.error(err);
-          alert('Verification link expired or invalid. Please request a new link.');
-          showView('view-login');
-        }
-      }
+      document.getElementById(id).classList.remove("hidden");
+      document.getElementById("logoutBtn").classList.toggle("hidden", id === "view-landing");
     }
 
-    // 4. Auth State और पहली बार Terms & Conditions चेक करना
-    onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        const email = user.email.toLowerCase();
-        const userRef = doc(db, "users", email);
-        const snap = await getDoc(userRef);
+    function setMsg(id, text, type = "") {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg " + type;
+    }
 
-        if (!snap.exists()) {
-          // यदि बिना Sign-Up किए सीधे लिंक से आया है, तो प्रोफ़ाइल बनाएं
-          await setDoc(userRef, {
-            name: email.split('@')[0],
-            email: email,
-            termsAccepted: false,
-            createdAt: serverTimestamp()
-          });
-          document.getElementById('termsCheckbox').checked = false;
-          document.getElementById('acceptTermsBtn').disabled = true;
-          showView('view-terms');
-        } else if (snap.data().termsAccepted !== true) {
-          // पहली बार लॉगिन: Terms & Conditions दिखाएं
-          document.getElementById('termsCheckbox').checked = false;
-          document.getElementById('acceptTermsBtn').disabled = true;
-          showView('view-terms');
-        } else {
-          // पहले स्वीकार कर चुके हैं: सीधे डैशबोर्ड खोलें
-          document.getElementById('dashUserEmail').innerText = email;
-          showView('view-dashboard');
-        }
-      } else {
-        // लॉगआउट स्थिति में URL चेक करें
-        const path = window.location.pathname;
-        if (path.includes('agent-panel')) {
-          showView('view-signup');
-        } else {
-          showView('view-landing');
-        }
+    // Google Login
+    window.handleGoogleLogin = async () => {
+      const btn = document.getElementById("googleLoginBtn");
+      btn.disabled = true;
+      setMsg("authMsg", "Google से कनेक्ट हो रहा है...");
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        setMsg("authMsg", "Login error: " + err.message, "error");
+        btn.disabled = false;
       }
-    });
-
-    // Terms & Conditions चेकबॉक्स और सेव बटन
-    window.toggleTermsBtn = function() {
-      const isChecked = document.getElementById('termsCheckbox').checked;
-      document.getElementById('acceptTermsBtn').disabled = !isChecked;
     };
 
-    window.acceptTerms = async function() {
+    window.handleLogout = async () => {
+      await signOut(auth);
+      showView("view-landing");
+    };
+
+    window.updateTermsBtn = () => {
+      const ok = document.getElementById("chk1").checked && document.getElementById("chk2").checked;
+      document.getElementById("termsBtn").disabled = !ok;
+    };
+
+    window.acceptTerms = async () => {
       const user = auth.currentUser;
       if (!user) return;
-      const btn = document.getElementById('acceptTermsBtn');
+      const btn = document.getElementById("termsBtn");
       btn.disabled = true;
-      btn.innerText = 'Saving...';
-
       try {
-        const email = user.email.toLowerCase();
-        await updateDoc(doc(db, "users", email), {
+        await updateDoc(doc(db, "users", user.uid), {
           termsAccepted: true,
           termsAcceptedAt: serverTimestamp()
         });
-        document.getElementById('dashUserEmail').innerText = email;
-        showView('view-dashboard');
+        document.getElementById("keyUserEmail").textContent = user.email;
+        showView("view-key");
       } catch (err) {
-        console.error(err);
-        alert('Error saving acceptance: ' + err.message);
+        setMsg("termsMsg", "Error: " + err.message, "error");
         btn.disabled = false;
-        btn.innerText = 'Accept & Enter Dashboard';
       }
     };
 
-    // Sign Out
-    window.logoutAgent = async function() {
-      await signOut(auth);
-      document.getElementById('loginMsg').innerText = 'Signed out. Enter Gmail to receive a new login link.';
-      showView('view-login');
+    window.verifySecretKey = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const entered = document.getElementById("secretKeyInput").value.trim();
+      if (!entered) {
+        setMsg("keyMsg", "कृपया अपनी Secret Key डालें।", "error");
+        return;
+      }
+      setMsg("keyMsg", "Key वेरिफाई हो रही है...");
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        const data = snap.exists() ? snap.data() : {};
+        if (data.secretKey && data.secretKey === entered) {
+          await updateDoc(doc(db, "users", user.uid), {
+            keyVerified: true,
+            lastActive: serverTimestamp()
+          });
+          showView("view-dashboard");
+        } else {
+          setMsg("keyMsg", "गलत Secret Key! कृपया सही Key डालें।", "error");
+        }
+      } catch (err) {
+        setMsg("keyMsg", "Error: " + err.message, "error");
+      }
     };
 
-    // पेज लोड होते ही ईमेल लिंक चेक करें
-    completeEmailLinkSignIn();
+    // Auth State Router
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        showView("view-landing");
+        return;
+      }
+      document.getElementById("dashWelcome").textContent = "Welcome, " + (user.displayName || "Agent");
+      document.getElementById("dashEmail").textContent = user.email;
+      document.getElementById("keyUserEmail").textContent = user.email;
+
+      try {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          await setDoc(ref, {
+            uid: user.uid,
+            name: user.displayName || "",
+            email: user.email,
+            termsAccepted: false,
+            keyVerified: false,
+            secretKey: "",
+            createdAt: serverTimestamp()
+          });
+          showView("view-terms");
+          return;
+        }
+        const data = snap.data();
+        if (!data.termsAccepted) showView("view-terms");
+        else if (!data.keyVerified) showView("view-key");
+        else showView("view-dashboard");
+      } catch (err) {
+        // अगर network/firestore offline हो तो भी UI न अटके
+        setMsg("authMsg", "Firestore sync issue: " + err.message, "error");
+        showView("view-terms");
+      }
+    });
   </script>
 </body>
 </html>

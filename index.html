@@ -444,7 +444,10 @@
 
     // Track auth state
     auth.onAuthStateChanged((user) => {
-      if (user) {
+      if (user)
+      window.location.href = "agent-panel.html";
+
+      {
         loggedOutView.classList.add("hidden");
         loggedInView.classList.remove("hidden");
         userName.textContent = user.displayName || "Agent";

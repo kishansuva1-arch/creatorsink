@@ -1,744 +1,404 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Creator Sink — Agent Panel</title>
-
-  <!-- Firebase SDKs (Same as index.html) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
-  <style>
-    :root {
-      --bg: #070a0f;
-      --surface: #0f141c;
-      --surface-2: #161d29;
-      --border: #1f293a;
-      --text: #f3f5f7;
-      --muted: #8b95a5;
-      --accent: #f59e0b;
-      --accent-hover: #d97706;
-      --green: #10b981;
-      --red: #ef4444;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-
-    /* Header */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 5%;
-      border-bottom: 1px solid var(--border);
-      background: rgba(7, 10, 15, 0.9);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: var(--text);
-      text-decoration: none;
-    }
-
-    .brand-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--accent);
-      color: #000;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .btn-signout {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .btn-signout:hover {
-      border-color: var(--red);
-      color: var(--red);
-    }
-
-    /* Mobile Menu Toggle */
-    .menu-toggle {
-      display: none;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    /* Main Layout (Content Left, Menu Bar Right) */
-    .app-layout {
-      display: grid;
-      grid-template-columns: 1fr 260px;
-      gap: 24px;
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 24px 5%;
-    }
-
-    /* Right Side Navigation Menu */
-    .right-sidebar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      height: fit-content;
-      position: sticky;
-      top: 80px;
-    }
-
-    .menu-title {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 12px;
-      padding-left: 10px;
-    }
-
-    .nav-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 11px 14px;
-      margin-bottom: 6px;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.92rem;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      transition: 0.2s;
-    }
-
-    .nav-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .nav-btn.active {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.35);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Agent Profile Card */
-    .profile-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .profile-info {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: #232b3b;
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      font-weight: 700;
-      border: 2px solid var(--border);
-    }
-
-    .agent-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-    }
-
-    .agent-email {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--green);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-    }
-
-    /* Sections */
-    .tab-section {
-      display: none;
-    }
-
-    .tab-section.active {
-      display: block;
-    }
-
-    .section-heading {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 16px;
-    }
-
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-
-    .stat-label {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .stat-sub {
-      font-size: 0.75rem;
-      color: var(--green);
-      margin-top: 4px;
-    }
-
-    /* Cards & Forms */
-    .panel-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      margin-bottom: 20px;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    input[type="text"],
-    input[type="file"],
-    textarea {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    input[type="text"]:focus,
-    textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea {
-      resize: vertical;
-      min-height: 95px;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #000;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-    }
-
-    .msg-box {
-      margin-top: 12px;
-      font-size: 0.88rem;
-      color: var(--green);
-    }
-
-    /* Table for Work History */
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .badge-pending {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--accent);
-      padding: 3px 10px;
-      border-radius: 99px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .badge-done {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--green);
-      padding: 3px 10px;
-      border-radius: 99px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    /* Referral Box */
-    .ref-link-box {
-      display: flex;
-      gap: 10px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-
-    .ref-link-box input {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    /* Terms List */
-    .terms-list {
-      padding-left: 18px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .terms-list li {
-      margin-bottom: 10px;
-    }
-
-    .terms-list strong {
-      color: var(--text);
-    }
-
-    /* Loading Overlay */
-    #loadingScreen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg);
-      display: grid;
-      place-items: center;
-      z-index: 999;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Responsive Mobile */
-    @media (max-width: 820px) {
-      .app-layout {
-        grid-template-columns: 1fr;
-      }
-      .menu-toggle {
-        display: inline-block;
-      }
-      .right-sidebar {
-        display: none;
-        position: static;
-        order: -1;
-      }
-      .right-sidebar.open {
-        display: block;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Sink - Agent Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+        .sidebar-btn.active {
+            background-color: #1e293b;
+            border-left: 4px solid #f59e0b;
+            color: #f59e0b;
+        }
+    </style>
 </head>
-<body>
+<body class="flex h-screen overflow-hidden">
 
-  <div id="loadingScreen">Verifying session...</div>
-
-  <header>
-    <a href="/" class="brand">
-      <div class="brand-badge">CS</div>
-      <span>Creator Sink &bull; Agent Panel</span>
-    </a>
-    <div class="header-actions">
-      <button class="menu-toggle" id="menuToggleBtn">☰ Menu</button>
-      <button class="btn-signout" id="signOutBtn">Sign Out</button>
+    <!-- Security Loader (Auth Gate) -->
+    <div id="auth-loader" class="fixed inset-0 bg-[#0b0f19] z-50 flex flex-col items-center justify-center">
+        <div class="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p class="text-slate-400 text-sm">Verifying session...</p>
     </div>
-  </header>
 
-  <div class="app-layout">
-    <!-- Left / Main Content -->
-    <main>
-      <!-- Agent Name & Gmail Profile Card -->
-      <div class="profile-card">
-        <div class="profile-info">
-          <div class="avatar" id="agentAvatar">A</div>
-          <div>
-            <div class="agent-name" id="agentName">Loading...</div>
-            <div class="agent-email" id="agentEmail">Loading...</div>
-          </div>
-        </div>
-        <div class="status-pill">● Verified Session</div>
-      </div>
-
-      <!-- 1. DASHBOARD SECTION -->
-      <section id="sec-dashboard" class="tab-section active">
-        <h2 class="section-heading">Dashboard Overview</h2>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-label">Total Earnings</div>
-            <div class="stat-value" id="totalEarnings">₹0</div>
-            <div class="stat-sub">₹60/Reel + ₹499/Referral</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Reels Uploaded</div>
-            <div class="stat-value" id="totalReels">0</div>
-            <div class="stat-sub">₹60 per approved reel</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Total Referrals</div>
-            <div class="stat-value" id="totalReferrals">0</div>
-            <div class="stat-sub">₹499 (~₹500) per referral</div>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <h3 style="margin-bottom: 8px; font-size: 1rem;">Quick Actions</h3>
-          <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 14px;">
-            Apna naya MP4 reel task upload karein ya referral link share karke earning badhayein.
-          </p>
-          <button class="btn-primary" onclick="switchTab('upload')">+ Upload New Reel (₹60)</button>
-        </div>
-      </section>
-
-      <!-- 2. UPLOAD VIDEO (TASK) SECTION -->
-      <section id="sec-upload" class="tab-section">
-        <h2 class="section-heading">Upload Reel / Task</h2>
-        <div class="panel-card">
-          <form id="uploadForm">
-            <div class="form-group">
-              <label for="videoFile">Select Video (MP4 Format Only)</label>
-              <input type="file" id="videoFile" accept="video/mp4" required />
+    <!-- Left Sidebar (Fixed Bar) -->
+    <aside class="w-64 bg-[#111827] border-r border-slate-800 flex flex-col justify-between hidden md:flex" id="sidebar">
+        <div>
+            <!-- Logo -->
+            <div class="p-6 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded bg-amber-500 flex items-center justify-center font-bold text-black">CS</div>
+                    <div>
+                        <h1 class="font-bold text-white leading-tight">Creator Sink</h1>
+                        <span class="text-xs text-slate-400">Agent Panel</span>
+                    </div>
+                </div>
             </div>
 
-            <div class="form-group">
-              <label for="videoTopic">Reel Topic / Title</label>
-              <input type="text" id="videoTopic" placeholder="e.g., Top 5 AI Tools for Creators" required />
+            <!-- Agent Menu -->
+            <div class="px-3 py-4">
+                <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Agent Menu</p>
+                <nav class="space-y-1">
+                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
+                        <span>📊</span> Dashboard
+                    </button>
+                    <button onclick="switchTab('upload')" id="btn-upload" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
+                        <span>🎬</span> Upload Video (Task)
+                    </button>
+                    <button onclick="switchTab('completed')" id="btn-completed" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
+                        <span>✅</span> Work Completed
+                    </button>
+                    <button onclick="switchTab('referrals')" id="btn-referrals" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
+                        <span>🎁</span> Referrals (₹499)
+                    </button>
+                    <button onclick="switchTab('terms')" id="btn-terms" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
+                        <span>📜</span> Terms & Conditions
+                    </button>
+                </nav>
             </div>
+        </div>
 
-            <div class="form-group">
-              <label for="videoHashtags">Hashtags</label>
-              <input type="text" id="videoHashtags" placeholder="e.g., #reels #creatorsink #trending #ai" required />
+        <!-- User Info & Sign Out -->
+        <div class="p-4 border-t border-slate-800">
+            <div class="flex items-center gap-3 mb-3 px-2">
+                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-amber-400" id="user-initial">A</div>
+                <div class="overflow-hidden">
+                    <p class="text-sm font-medium text-white truncate" id="user-name">Loading...</p>
+                    <p class="text-xs text-slate-400 truncate" id="user-email">...</p>
+                </div>
             </div>
+            <button onclick="signOutUser()" class="w-full py-2 bg-slate-800 hover:bg-red-900/40 text-red-400 text-xs font-semibold rounded-lg transition">
+                Sign Out
+            </button>
+        </div>
+    </aside>
 
-            <div class="form-group">
-              <label for="videoDesc">Description / Caption</label>
-              <textarea id="videoDesc" placeholder="Video ka poora description yahan likhein..." required></textarea>
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-y-auto">
+        <!-- Mobile Header -->
+        <header class="md:hidden bg-[#111827] border-b border-slate-800 p-4 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded bg-amber-500 flex items-center justify-center font-bold text-black text-sm">CS</div>
+                <span class="font-bold text-white">Creator Sink</span>
             </div>
+            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-slate-300 p-1">
+                ☰ Menu
+            </button>
+        </header>
 
-            <button type="submit" class="btn-primary">Submit Reel Task (+₹60)</button>
-            <div id="uploadMsg" class="msg-box"></div>
-          </form>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-[#111827] border-b border-slate-800 p-3 space-y-1">
+            <button onclick="switchTab('dashboard'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">📊 Dashboard</button>
+            <button onclick="switchTab('upload'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎬 Upload Video (Task)</button>
+            <button onclick="switchTab('completed'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">✅ Work Completed</button>
+            <button onclick="switchTab('referrals'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎁 Referrals (₹499)</button>
+            <button onclick="switchTab('terms'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">📜 Terms & Conditions</button>
+            <button onclick="signOutUser()" class="block w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-slate-800 rounded">Sign Out</button>
         </div>
-      </section>
 
-      <!-- 3. WORK HISTORY SECTION -->
-      <section id="sec-work" class="tab-section">
-        <h2 class="section-heading">Completed Work & History</h2>
-        <div class="panel-card table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Topic</th>
-                <th>File</th>
-                <th>Earning</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="workHistoryBody">
-              <tr>
-                <td colspan="5" style="color: var(--muted); text-align: center;">
-                  Abhi tak koi reel upload nahi hui hai.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <div class="p-6 md:p-8 max-w-5xl w-full mx-auto">
+            
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-white">Dashboard Overview</h2>
+                    <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-medium">● Verified Session</span>
+                </div>
 
-      <!-- 4. REFERRAL SECTION -->
-      <section id="sec-referral" class="tab-section">
-        <h2 class="section-heading">Referral Program (₹499 / Referral)</h2>
-        <div class="panel-card">
-          <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 10px;">
-            Apne doston ko invite karein. Har valid referral par aapko <strong style="color: var(--accent);">₹499 (₹500)</strong> milenge!
-          </p>
-          <label>Aapka Unique Referral Link</label>
-          <div class="ref-link-box">
-            <input type="text" id="refLinkInput" readonly />
-            <button class="btn-primary" id="copyRefBtn">Copy Link</button>
-          </div>
-          <div id="copyMsg" class="msg-box"></div>
-        </div>
-      </section>
+                <!-- Separate Earnings Boxes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Total Earnings -->
+                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                        <p class="text-xs text-slate-400 mb-1">Total Earnings</p>
+                        <h3 class="text-3xl font-bold text-white">₹<span id="stat-total-earning">0</span></h3>
+                        <p class="text-[11px] text-slate-500 mt-2">Reels + Referral Total</p>
+                    </div>
+                    <!-- Reels Earning Box -->
+                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                        <p class="text-xs text-slate-400 mb-1">Reels Earning</p>
+                        <h3 class="text-3xl font-bold text-amber-400">₹<span id="stat-reels-earning">0</span></h3>
+                        <p class="text-[11px] text-slate-500 mt-2"><span id="stat-reels-count">0</span> approved reels (₹60/reel)</p>
+                    </div>
+                    <!-- Referral Earning Box -->
+                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                        <p class="text-xs text-slate-400 mb-1">Referral Earning</p>
+                        <h3 class="text-3xl font-bold text-emerald-400">₹<span id="stat-referral-earning">0</span></h3>
+                        <p class="text-[11px] text-slate-500 mt-2"><span id="stat-referral-count">0</span> referrals (₹499/ref)</p>
+                    </div>
+                    <!-- Withdrawal Status -->
+                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                        <p class="text-xs text-slate-400 mb-1">Withdrawal Status</p>
+                        <h3 class="text-lg font-bold text-slate-200 mt-1" id="withdrawal-status">Locked (0/3 Refs)</h3>
+                        <p class="text-[11px] text-amber-500 mt-2">Min. 3 referrals required</p>
+                    </div>
+                </div>
 
-      <!-- 5. TERMS & CONDITIONS SECTION -->
-      <section id="sec-terms" class="tab-section">
-        <h2 class="section-heading">Terms & Conditions</h2>
-        <div class="panel-card">
-          <ul class="terms-list">
-            <li><strong>Reel Payment:</strong> Har approved MP4 reel upload karne par agent ko <strong>₹60</strong> milenge.</li>
-            <li><strong>Referral Bonus:</strong> Har valid referral par <strong>₹499</strong> (approx ₹500) diye jayenge.</li>
-            <li><strong>Video Quality:</strong> Video sirf <strong>MP4 format</strong> mein hona chahiye aur topic, hashtags aur description sahi se bhare hone chahiye.</li>
-            <li><strong>Original Content:</strong> Copyright ya duplicate video upload karne par payment cancel ki ja sakti hai.</li>
-            <li><strong>Security:</strong> Sirf verified Google account se hi login karke kaam karna hoga.</li>
-          </ul>
+                <!-- Quick Actions -->
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6">
+                    <h3 class="font-semibold text-white mb-2">Quick Actions</h3>
+                    <p class="text-sm text-slate-400 mb-4">Apna naya MP4 reel task upload karein ya referral link share karke earning badhayein.</p>
+                    <button onclick="switchTab('upload')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold text-sm rounded-lg transition">
+                        + Upload New Reel (₹60)
+                    </button>
+                </div>
+            </section>
+
+            <!-- TAB 2: UPLOAD VIDEO -->
+            <section id="tab-upload" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-white">Upload Reel / Task</h2>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6">
+                    <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Select Video (MP4 Format Only)</label>
+                            <input type="file" id="reel-file" accept="video/mp4" required class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Reel Topic / Title</label>
+                            <input type="text" id="reel-topic" placeholder="e.g., Top 5 AI Tools for Creators" required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Hashtags</label>
+                            <input type="text" id="reel-hashtags" placeholder="e.g., #reels #creatorsink #trending" required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">Description / Caption</label>
+                            <textarea id="reel-desc" rows="3" placeholder="Video ka poora description yahan likhein..." required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition">
+                            Submit Reel Task (Pending Manual Approval)
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 3: WORK COMPLETED -->
+            <section id="tab-completed" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-white">Completed Work & History</h2>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase">
+                                <tr>
+                                    <th class="px-6 py-4">Date</th>
+                                    <th class="px-6 py-4">Topic</th>
+                                    <th class="px-6 py-4">File</th>
+                                    <th class="px-6 py-4">Earning</th>
+                                    <th class="px-6 py-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="divide-y divide-slate-800 text-slate-300">
+                                <tr>
+                                    <td colspan="5" class="px-6 py-8 text-center text-slate-500">Abhi tak koi reel upload nahi hui hai.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: REFERRALS -->
+            <section id="tab-referrals" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-white">Referral Program (₹499 / Referral)</h2>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4">
+                    <p class="text-slate-300 text-sm">Apne doston ko invite karein. Har valid referral par aapko <span class="text-emerald-400 font-bold">₹499</span> milenge! Withdrawal unlock karne ke liye kam se kam <b>3 logon ko refer</b> karna zaroori hai.</p>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">Aapka Unique Referral Link</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="ref-link" readonly value="https://creatorsink.in/?ref=loading..." class="flex-1 bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-amber-400">
+                            <button onclick="copyRefLink()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold text-sm rounded-lg transition">Copy Link</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: TERMS & CONDITIONS -->
+            <section id="tab-terms" class="hidden space-y-6">
+                <h2 class="text-2xl font-bold text-white">Terms & Conditions</h2>
+                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
+                    <ul class="list-disc pl-5 space-y-3">
+                        <li><strong class="text-white">Minimum 3 Referrals for Withdrawal:</strong> Apni kamai ko withdraw karne ke liye kam se kam <span class="text-emerald-400 font-semibold">3 valid logon ko refer</span> karna anivarya hai. Uske bina withdrawal unlock nahi hoga.</li>
+                        <li><strong class="text-white">Monthly Payment Date (5th of every month):</strong> Reel approve hone ke baad, aapka poora payment <span class="text-amber-400 font-semibold">har mahine ki 5 tareekh (5th)</span> ko aapke bank/UPI mein bheja jayega.</li>
+                        <li><strong class="text-white">Manual Approval System:</strong> Har upload kiya gaya MP4 video pehle 'Pending' status mein jayega. Admin verification ke baad hi 'Approved' hoga aur ₹60 Reels Earning mein judenge.</li>
+                        <li><strong class="text-white">Referral Bonus:</strong> Har valid referral par aapko ₹499 diye jayenge.</li>
+                        <li><strong class="text-white">Video Quality & Originality:</strong> Video sirf MP4 format mein hona chahiye aur topic, hashtags aur description sahi se bhare hone chahiye. Duplicate ya copyright video reject kar diya jayega.</li>
+                        <li><strong class="text-white">Account Security:</strong> Dashboard sirf verified Google login ke zariye hi access kiya ja sakta hai.</li>
+                    </ul>
+                </div>
+            </section>
+
         </div>
-      </section>
     </main>
 
-    <!-- Right-Side Menu Bar -->
-    <aside class="right-sidebar" id="rightSidebar">
-      <div class="menu-title">Agent Menu</div>
-      <button class="nav-btn active" data-tab="dashboard">📊 Dashboard</button>
-      <button class="nav-btn" data-tab="upload">🎬 Upload Video (Task)</button>
-      <button class="nav-btn" data-tab="work">✅ Work Completed</button>
-      <button class="nav-btn" data-tab="referral">🎁 Referrals (₹499)</button>
-      <button class="nav-btn" data-tab="terms">📜 Terms & Conditions</button>
-    </aside>
-  </div>
+    <!-- Firebase SDK (Module) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-  <script>
-    // Firebase Configuration (Apne index.html se same config rakhein)
-    const firebaseConfig = {
-  apiKey: "AIzaSyBU6tS-ZPs2J6fcAHs9KEQ1G93f_84VaGc",
-  authDomain: "creatorsink.in",
-  projectId: "creator-sink",
-  storageBucket: "creator-sink.firebasestorage.app",
-  messagingSenderId: "509886125238",
-  appId: "1:509886125238:web:f7289261a9eec8f4008217",
-  measurementId: "G-45790TZ2GD"
-};
+        // Aapki Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBU6tS-ZPs2J6fcAHs9KEQ1G93f_84VaGc",
+            authDomain: "creatorsink.in",
+            projectId: "creator-sink",
+            storageBucket: "creator-sink.firebasestorage.app",
+            messagingSenderId: "509886125238",
+            appId: "1:509886125238:web:f7289261a9eec8f4008217",
+            measurementId: "G-45790TZ2GD"
+        };
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
 
-    // DOM Elements
-    const loadingScreen = document.getElementById("loadingScreen");
-    const agentAvatar = document.getElementById("agentAvatar");
-    const agentName = document.getElementById("agentName");
-    const agentEmail = document.getElementById("agentEmail");
-    const refLinkInput = document.getElementById("refLinkInput");
-    const signOutBtn = document.getElementById("signOutBtn");
-    const menuToggleBtn = document.getElementById("menuToggleBtn");
-    const rightSidebar = document.getElementById("rightSidebar");
+        let currentUser = null;
 
-    // Auth Check
-    auth.onAuthStateChanged((user) => {
-      if (user) {
-        const displayName = user.displayName || "Agent";
-        const email = user.email || "";
-        agentName.textContent = displayName;
-        agentEmail.textContent = email;
-        agentAvatar.textContent = displayName.charAt(0).toUpperCase();
-        refLinkInput.value = `https://creatorsink.in/?ref=${user.uid.slice(0, 8)}`;
-        loadingScreen.classList.add("hidden");
-        renderWorkHistory();
-      } else {
-        window.location.href = "index.html";
-      }
-    });
+        // 1. AUTH GATE (Incognito ya bina login direct link se rokne ke liye)
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // Login nahi hai to seedha live domain ke login page par bhej dega
+                window.location.href = "https://creatorsink.in/";
+            } else {
+                currentUser = user;
+                document.getElementById('user-name').textContent = user.displayName || "Agent";
+                document.getElementById('user-email').textContent = user.email;
+                document.getElementById('user-initial').textContent = (user.displayName || user.email || "A")[0].toUpperCase();
+                document.getElementById('ref-link').value = `https://creatorsink.in/?ref=${user.uid.substring(0,8)}`;
+                
+                // Auth verified, loader hatayein
+                document.getElementById('auth-loader').classList.add('hidden');
+                
+                // Firestore se user ki reels load karein
+                loadUserReels(user.uid);
+            }
+        });
 
-    // Sign Out
-    signOutBtn.addEventListener("click", () => {
-      auth.signOut().then(() => {
-        window.location.href = "index.html";
-      });
-    });
+        // 2. LOAD REELS & CALCULATE SEPARATE EARNINGS
+        function loadUserReels(uid) {
+            const q = query(collection(db, "reels"), where("uid", "==", uid));
+            onSnapshot(q, (snapshot) => {
+                const tbody = document.getElementById('history-table-body');
+                tbody.innerHTML = "";
 
-    // Mobile Menu Toggle
-    menuToggleBtn.addEventListener("click", () => {
-      rightSidebar.classList.toggle("open");
-    });
+                let approvedCount = 0;
 
-    // Tab Switching Logic
-    const navButtons = document.querySelectorAll(".nav-btn");
-    const tabSections = document.querySelectorAll(".tab-section");
+                if (snapshot.empty) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-500">Abhi tak koi reel upload nahi hui hai.</td></tr>`;
+                } else {
+                    snapshot.forEach((doc) => {
+                        const data = doc.data();
+                        const status = data.status || 'pending'; // Default: pending
+                        let badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                        let earningText = "₹0 (Pending)";
 
-    function switchTab(tabName) {
-      navButtons.forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      tabSections.forEach((sec) => {
-        sec.classList.toggle("active", sec.id === `sec-${tabName}`);
-      });
-      rightSidebar.classList.remove("open");
-    }
+                        if (status === 'approved') {
+                            approvedCount++;
+                            badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                            earningText = "₹60";
+                        } else if (status === 'rejected') {
+                            badgeClass = "bg-red-500/10 text-red-400 border-red-500/20";
+                            earningText = "₹0 (Rejected)";
+                        }
 
-    navButtons.forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="px-6 py-4">${data.date || '-'}</td>
+                                <td class="px-6 py-4 font-medium text-white">${data.topic}</td>
+                                <td class="px-6 py-4 text-xs text-slate-400">${data.fileName || 'video.mp4'}</td>
+                                <td class="px-6 py-4 font-semibold">${earningText}</td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2.5 py-1 text-xs rounded-full border capitalize ${badgeClass}">${status}</span>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
 
-    // Copy Referral Link
-    document.getElementById("copyRefBtn").addEventListener("click", () => {
-      refLinkInput.select();
-      navigator.clipboard.writeText(refLinkInput.value);
-      const copyMsg = document.getElementById("copyMsg");
-      copyMsg.textContent = "Referral link copy ho gaya!";
-      setTimeout(() => (copyMsg.textContent = ""), 3000);
-    });
+                // Alag-alag earnings calculate karein
+                const reelsEarning = approvedCount * 60;
+                const referralCount = 0; // Referrals collection judne par ye auto-update hoga
+                const referralEarning = referralCount * 499;
 
-    // Local Work History (Firebase Firestore/Storage connect hone tak local save)
-    const uploadForm = document.getElementById("uploadForm");
-    const uploadMsg = document.getElementById("uploadMsg");
-    const workHistoryBody = document.getElementById("workHistoryBody");
+                document.getElementById('stat-reels-count').textContent = approvedCount;
+                document.getElementById('stat-reels-earning').textContent = reelsEarning;
+                document.getElementById('stat-referral-count').textContent = referralCount;
+                document.getElementById('stat-referral-earning').textContent = referralEarning;
+                document.getElementById('stat-total-earning').textContent = reelsEarning + referralEarning;
 
-    function getWorkList() {
-      return JSON.parse(localStorage.getItem("cs_agent_reels") || "[]");
-    }
+                // Withdrawal unlock check (Min 3 referrals)
+                const wdStatus = document.getElementById('withdrawal-status');
+                if (referralCount >= 3) {
+                    wdStatus.textContent = "Unlocked";
+                    wdStatus.className = "text-lg font-bold text-emerald-400 mt-1";
+                } else {
+                    wdStatus.textContent = `Locked (${referralCount}/3 Refs)`;
+                    wdStatus.className = "text-lg font-bold text-slate-200 mt-1";
+                }
+            });
+        }
 
-    function renderWorkHistory() {
-      const list = getWorkList();
-      document.getElementById("totalReels").textContent = list.length;
-      document.getElementById("totalEarnings").textContent = `₹${list.length * 60}`;
+        // 3. SUBMIT NEW REEL (Manual approval ke liye 'pending' save hoga)
+        window.handleUpload = async function(e) {
+            e.preventDefault();
+            if (!currentUser) return;
 
-      if (list.length === 0) {
-        workHistoryBody.innerHTML = `
-          <tr>
-            <td colspan="5" style="color: var(--muted); text-align: center;">
-              Abhi tak koi reel upload nahi hui hai.
-            </td>
-          </tr>`;
-        return;
-      }
+            const topic = document.getElementById('reel-topic').value;
+            const hashtags = document.getElementById('reel-hashtags').value;
+            const desc = document.getElementById('reel-desc').value;
+            const fileInput = document.getElementById('reel-file');
+            const fileName = fileInput.files[0] ? fileInput.files[0].name : "video.mp4";
+            const today = new Date().toLocaleDateString('en-IN');
 
-      workHistoryBody.innerHTML = list.map((item) => `
-        <tr>
-          <td>${item.date}</td>
-          <td>${item.topic}</td>
-          <td>${item.fileName}</td>
-          <td>₹60</td>
-          <td><span class="badge-pending">Pending Review</span></td>
-        </tr>
-      `).join("");
-    }
+            try {
+                await addDoc(collection(db, "reels"), {
+                    uid: currentUser.uid,
+                    agentName: currentUser.displayName || currentUser.email,
+                    topic,
+                    hashtags,
+                    desc,
+                    fileName,
+                    date: today,
+                    status: "pending",
+                    createdAt: new Date()
+                });
+                alert("Reel successfully submitted! Status: Pending Approval.");
+                document.getElementById('upload-form').reset();
+                window.switchTab('completed');
+            } catch (err) {
+                alert("Error uploading task: " + err.message);
+            }
+        }
 
-    uploadForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const fileInput = document.getElementById("videoFile");
-      const file = fileInput.files[0];
-      if (!file) return;
+        // 4. SIGN OUT
+        window.signOutUser = function() {
+            signOut(auth).then(() => {
+                window.location.href = "https://creatorsink.in/";
+            });
+        }
 
-      const list = getWorkList();
-      list.unshift({
-        date: new Date().toLocaleDateString("en-IN"),
-        topic: document.getElementById("videoTopic").value.trim(),
-        hashtags: document.getElementById("videoHashtags").value.trim(),
-        desc: document.getElementById("videoDesc").value.trim(),
-        fileName: file.name
-      });
+        // 5. TAB SWITCHER
+        window.switchTab = function(tabName) {
+            ['dashboard', 'upload', 'completed', 'referrals', 'terms'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-${t}`);
+                if(btn) btn.classList.remove('active');
+            });
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            if(activeBtn) activeBtn.classList.add('active');
+        }
 
-      localStorage.setItem("cs_agent_reels", JSON.stringify(list));
-      renderWorkHistory();
-
-      uploadForm.reset();
-      uploadMsg.textContent = "✅ Reel task submit ho gaya! Work History mein check karein.";
-      setTimeout(() => (uploadMsg.textContent = ""), 4000);
-    });
-  </script>
+        // 6. COPY REFERRAL LINK
+        window.copyRefLink = function() {
+            const copyText = document.getElementById("ref-link");
+            copyText.select();
+            navigator.clipboard.writeText(copyText.value);
+            alert("Referral link copied!");
+        }
+    </script>
 </body>
 </html>

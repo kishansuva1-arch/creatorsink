@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Sink - Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0b0f19;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+        }
+        .filter-btn.active {
+            background-color: #f59e0b;
+            color: #000000;
+            border-color: #f59e0b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Auth Loader -->
+    <div id="auth-loader" class="fixed inset-0 bg-[#0b0f19] z-50 flex flex-col items-center justify-center">
+        <div class="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4"></div>
+        <p class="text-slate-400 text-sm">Verifying Admin Access...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-[#111827] border-b border-slate-800 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded bg-amber-500 flex items-center justify-center font-bold text-black">CS</div>
+            <div>
+                <h1 class="font-bold text-white leading-tight">Creator Sink — Admin Panel</h1>
+                <p class="text-xs text-slate-400" id="admin-email">Loading...</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="https://creatorsink.in/agent-panel.html" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 rounded-lg transition">Agent View</a>
+            <button onclick="signOutAdmin()" class="px-3 py-1.5 bg-red-900/30 hover:bg-red-900/50 text-red-400 border border-red-800/40 text-xs font-semibold rounded-lg transition">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 p-6 md:p-8 max-w-6xl w-full mx-auto space-y-6">
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                <p class="text-xs text-slate-400 mb-1">Pending Approval</p>
+                <h3 class="text-3xl font-bold text-amber-400" id="count-pending">0</h3>
+            </div>
+            <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                <p class="text-xs text-slate-400 mb-1">Approved Reels</p>
+                <h3 class="text-3xl font-bold text-emerald-400" id="count-approved">0</h3>
+            </div>
+            <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
+                <p class="text-xs text-slate-400 mb-1">Rejected Reels</p>
+                <h3 class="text-3xl font-bold text-red-400" id="count-rejected">0</h3>
+            </div>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+            <button onclick="setFilter('pending')" id="filter-pending" class="filter-btn active px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Pending</button>
+            <button onclick="setFilter('approved')" id="filter-approved" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Approved</button>
+            <button onclick="setFilter('rejected')" id="filter-rejected" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">Rejected</button>
+            <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 text-xs font-semibold rounded-lg border border-slate-700 bg-[#111827] text-slate-300 transition">All Reels</button>
+        </div>
+
+        <!-- Reels List Table -->
+        <div class="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-800/60 text-slate-400 text-xs uppercase">
+                        <tr>
+                            <th class="px-5 py-4">Date</th>
+                            <th class="px-5 py-4">Agent</th>
+                            <th class="px-5 py-4">Topic & Details</th>
+                            <th class="px-5 py-4">File</th>
+                            <th class="px-5 py-4">Status</th>
+                            <th class="px-5 py-4 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-table-body" class="divide-y divide-slate-800 text-slate-300">
+                        <tr>
+                            <td colspan="6" class="px-5 py-8 text-center text-slate-500">Loading reels...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, doc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBU6tS-ZPs2J6fcAHs9KEQ1G93f_84VaGc",
+            authDomain: "creatorsink.in",
+            projectId: "creator-sink",
+            storageBucket: "creator-sink.firebasestorage.app",
+            messagingSenderId: "509886125238",
+            appId: "1:509886125238:web:f7289261a9eec8f4008217",
+            measurementId: "G-45790TZ2GD"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let allReels = [];
+        let currentFilter = 'pending';
+
+        // 1. Auth Gate
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = "https://creatorsink.in/";
+            } else {
+                document.getElementById('admin-email').textContent = user.email;
+                document.getElementById('auth-loader').classList.add('hidden');
+                listenToReels();
+            }
+        });
+
+        // 2. Real-time Firestore Listener
+        function listenToReels() {
+            onSnapshot(collection(db, "reels"), (snapshot) => {
+                allReels = [];
+                let pending = 0, approved = 0, rejected = 0;
+
+                snapshot.forEach((docSnap) => {
+                    const data = { id: docSnap.id, ...docSnap.data() };
+                    const status = data.status || 'pending';
+                    if (status === 'pending') pending++;
+                    else if (status === 'approved') approved++;
+                    else if (status === 'rejected') rejected++;
+                    allReels.push(data);
+                });
+
+                document.getElementById('count-pending').textContent = pending;
+                document.getElementById('count-approved').textContent = approved;
+                document.getElementById('count-rejected').textContent = rejected;
+
+                renderTable();
+            }, (error) => {
+                document.getElementById('admin-table-body').innerHTML = `
+                    <tr><td colspan="6" class="px-5 py-8 text-center text-red-400">Error loading data: ${error.message}</td></tr>
+                `;
+            });
+        }
+
+        // 3. Render Table Based on Filter
+        function renderTable() {
+            const tbody = document.getElementById('admin-table-body');
+            const filtered = currentFilter === 'all'
+                ? allReels
+                : allReels.filter(r => (r.status || 'pending') === currentFilter);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Koi ${currentFilter} reel nahi mili.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(reel => {
+                const status = reel.status || 'pending';
+                let badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                if (status === 'approved') badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                if (status === 'rejected') badgeClass = "bg-red-500/10 text-red-400 border-red-500/20";
+
+                return `
+                    <tr class="hover:bg-slate-800/30 transition">
+                        <td class="px-5 py-4 whitespace-nowrap text-xs text-slate-400">${reel.date || '-'}</td>
+                        <td class="px-5 py-4 text-sm font-medium text-white">${reel.agentName || 'Agent'}</td>
+                        <td class="px-5 py-4 max-w-xs">
+                            <p class="font-semibold text-white truncate">${reel.topic || '-'}</p>
+                            <p class="text-xs text-amber-400/90 truncate mt-0.5">${reel.hashtags || ''}</p>
+                            <p class="text-xs text-slate-400 line-clamp-2 mt-0.5">${reel.desc || ''}</p>
+                        </td>
+                        <td class="px-5 py-4 text-xs text-slate-400">${reel.fileName || 'video.mp4'}</td>
+                        <td class="px-5 py-4">
+                            <span class="px-2.5 py-1 text-xs rounded-full border capitalize ${badgeClass}">${status}</span>
+                        </td>
+                        <td class="px-5 py-4 text-right whitespace-nowrap space-x-2">
+                            ${status !== 'approved' ? `
+                                <button onclick="updateStatus('${reel.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition">
+                                    Approve
+                                </button>
+                            ` : ''}
+                            ${status !== 'rejected' ? `
+                                <button onclick="updateStatus('${reel.id}', 'rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg transition">
+                                    Reject
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 4. Update Reel Status in Firestore
+        window.updateStatus = async function(docId, newStatus) {
+            try {
+                await updateDoc(doc(db, "reels", docId), { status: newStatus });
+            } catch (err) {
+                alert("Status update failed: " + err.message);
+            }
+        };
+
+        // 5. Filter Switcher
+        window.setFilter = function(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`filter-${filter}`).classList.add('active');
+            renderTable();
+        };
+
+        // 6. Sign Out
+        window.signOutAdmin = function() {
+            signOut(auth).then(() => {
+                window.location.href = "https://creatorsink.in/";
+            });
+        };
+    </script>
+</body>
+</html>

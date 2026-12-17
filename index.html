@@ -443,43 +443,15 @@
     }
 
     // Track auth state
-    auth.onAuthStateChanged((user) => {
-      if (user)
-      window.location.href = "agent-panel.html";
+auth.onAuthStateChanged((user) => {
+  if (user) {
+    window.location.href = "agent-panel.html";
+  } else {
+    loggedInView.classList.add("hidden");
+    loggedOutView.classList.remove("hidden");
+  }
+});
 
-      {
-        loggedOutView.classList.add("hidden");
-        loggedInView.classList.remove("hidden");
-        userName.textContent = user.displayName || "Agent";
-        userEmail.textContent = user.email || "";
-        userAvatar.src = user.photoURL || "https://via.placeholder.com/56?text=A";
-      } else {
-        loggedInView.classList.add("hidden");
-        loggedOutView.classList.remove("hidden");
-      }
-    });
-
-    // Google Sign-In
-    googleLoginBtn.addEventListener("click", async () => {
-      googleLoginBtn.disabled = true;
-      loginBtnText.textContent = "Connecting to Google...";
-      setStatus("");
-
-      try {
-        await auth.signInWithPopup(provider);
-      } catch (err) {
-        // Fallback to redirect on strict mobile browsers
-        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
-          setStatus("Redirecting to Google Sign-In...", "success");
-          await auth.signInWithRedirect(provider);
-        } else {
-          setStatus("Login error: " + err.message, "error");
-        }
-      } finally {
-        googleLoginBtn.disabled = false;
-        loginBtnText.textContent = "Continue with Google";
-      }
-    });
 
     // Handle redirect result (if mobile browser used redirect)
     auth.getRedirectResult().catch((err) => {

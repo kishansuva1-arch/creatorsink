@@ -4,7 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Creator Sink — Next-Gen Digital Media &amp; Client Operations Hub</title>
+  ​<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+​<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <style>
+    <script>
+  const firebaseConfig = {
+    apiKey: process.env.FIREBASE_API_KEY,
+    authDomain: process.env.AUTHDOMAIN,
+    projectId: process.env.PROJECTID,
+    storageBucket: process.env.STORAGEBUCKET,
+    messagingSenderId: process.env.MESSAGINGSENDERID,
+    appId: process.env.APPID,
+    measurementId: process.env.MEASUREMENTID
+  };
+
+  firebase.initializeApp(firebaseConfig);
+</script>
+
     :root {
       --bg: #070a0f;
       --surface: #0f141c;

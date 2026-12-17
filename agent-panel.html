@@ -48,7 +48,7 @@
                         <span>📊</span> Dashboard
                     </button>
                     <button onclick="switchTab('payment')" id="btn-payment" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-amber-400 hover:bg-slate-800 transition">
-                        <span>💳</span> Activate Account (₹500)
+                        <span>💳</span> Activate Account (₹199)
                     </button>
                     <button onclick="switchTab('upload')" id="btn-upload" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
                         <span>🎬</span> Upload Video (Task)
@@ -57,7 +57,7 @@
                         <span>✅</span> Work Completed
                     </button>
                     <button onclick="switchTab('referrals')" id="btn-referrals" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
-                        <span>🎁</span> Referrals (₹199)
+                        <span>🎁</span> Referrals (₹300)
                     </button>
                     <button onclick="switchTab('terms')" id="btn-terms" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
                         <span>📜</span> Terms & Conditions
@@ -97,10 +97,10 @@
         <!-- Mobile Menu -->
         <div id="mobile-menu" class="hidden md:hidden bg-[#111827] border-b border-slate-800 p-3 space-y-1">
             <button onclick="switchTab('dashboard'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">📊 Dashboard</button>
-            <button onclick="switchTab('payment'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-amber-400 font-semibold hover:bg-slate-800 rounded">💳 Activate Account (₹500)</button>
+            <button onclick="switchTab('payment'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-amber-400 font-semibold hover:bg-slate-800 rounded">💳 Activate Account (₹199)</button>
             <button onclick="switchTab('upload'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎬 Upload Video (Task)</button>
             <button onclick="switchTab('completed'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">✅ Work Completed</button>
-            <button onclick="switchTab('referrals'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎁 Referrals (₹199)</button>
+            <button onclick="switchTab('referrals'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎁 Referrals (₹300)</button>
             <button onclick="switchTab('terms'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">📜 Terms & Conditions</button>
             <button onclick="signOutUser()" class="block w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-slate-800 rounded">Sign Out</button>
         </div>
@@ -111,7 +111,7 @@
             <section id="tab-dashboard" class="space-y-6">
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <h2 class="text-2xl font-bold text-white">Dashboard Overview</h2>
-                    <span id="account-badge" class="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-medium">● Account Inactive (Pay ₹500)</span>
+                    <span id="account-badge" class="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-medium">● Account Inactive (Pay ₹199)</span>
                 </div>
 
                 <!-- Separate Earnings Boxes -->
@@ -132,7 +132,7 @@
                     <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
                         <p class="text-xs text-slate-400 mb-1">Referral Earning</p>
                         <h3 class="text-3xl font-bold text-emerald-400">₹<span id="stat-referral-earning">0</span></h3>
-                        <p class="text-[11px] text-slate-500 mt-2"><span id="stat-referral-count">0</span> referrals (₹199/ref)</p>
+                        <p class="text-[11px] text-slate-500 mt-2"><span id="stat-referral-count">0</span> referrals (₹300/ref)</p>
                     </div>
                     <!-- Withdrawal Status -->
                     <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
@@ -145,11 +145,11 @@
                 <!-- Payment Banner (Auto-hides when approved) -->
                 <div id="payment-banner" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div>
-                        <h3 class="font-bold text-amber-400 text-lg">₹500 Registration Fee Pending</h3>
-                        <p class="text-sm text-slate-300 mt-1">Apna agent account activate karne aur earning start karne ke liye ₹500 pay karke receipt/UTR submit karein.</p>
+                        <h3 class="font-bold text-amber-400 text-lg">₹199 Single-Time Deposit Pending</h3>
+                        <p class="text-sm text-slate-300 mt-1">Apna agent account activate karne aur earning start karne ke liye ₹199 pay karke receipt/UTR submit karein.</p>
                     </div>
                     <button onclick="switchTab('payment')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-bold text-sm rounded-lg whitespace-nowrap transition">
-                        Pay ₹500 Now →
+                        Pay ₹199 Now →
                     </button>
                 </div>
 
@@ -163,9 +163,9 @@
                 </div>
             </section>
 
-            <!-- TAB: PAYMENT (₹500 ACTIVATION) -->
+            <!-- TAB: PAYMENT (₹199 ACTIVATION) -->
             <section id="tab-payment" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Activate Account (₹500 Payment)</h2>
+                <h2 class="text-2xl font-bold text-white">Activate Account (₹199 Deposit)</h2>
                 
                 <!-- Payment Status Box -->
                 <div id="payment-status-box" class="bg-[#111827] border border-slate-800 rounded-xl p-5 flex items-center justify-between">
@@ -178,8 +178,8 @@
 
                 <!-- Step 1: Pay via UPI -->
                 <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4">
-                    <h3 class="font-semibold text-white">Step 1: Pay ₹500 via UPI</h3>
-                    <p class="text-sm text-slate-400">Neeche di gayi UPI ID par ₹500 bhejein ya seedha mobile app se pay karein:</p>
+                    <h3 class="font-semibold text-white">Step 1: Pay ₹199 via UPI</h3>
+                    <p class="text-sm text-slate-400">Neeche di gayi UPI ID par ₹199 bhejein ya seedha mobile app se pay karein:</p>
                     
                     <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center bg-[#0b0f19] border border-slate-700 rounded-lg p-4">
                         <div class="flex-1">
@@ -188,8 +188,8 @@
                             <p class="text-base font-mono font-bold text-amber-400" id="admin-upi-id">kishansuva1-2@okicici</p>
                         </div>
                         <button onclick="copyUPI()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition">Copy UPI ID</button>
-                        <a href="upi://pay?pa=kishansuva1-2@okicici&pn=CreatorSink&am=500&cu=INR&tn=AgentActivation" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg text-center transition">
-                            Open UPI App (₹500)
+                        <a href="upi://pay?pa=kishansuva1-2@okicici&pn=CreatorSink&am=199&cu=INR&tn=AgentActivation" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg text-center transition">
+                            Open UPI App (₹199)
                         </a>
                     </div>
                 </div>
@@ -204,11 +204,11 @@
                             <p class="text-[11px] text-slate-500 mt-1">Bank/UPI app mein payment successful hone ke baad UTR number zaroor milega. Admin isse bank statement se verify karenge.</p>
                         </div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">₹500 Payment Receipt / Screenshot <span class="text-red-400">*</span></label>
+                            <label class="block text-sm font-medium text-slate-300 mb-1">₹199 Payment Receipt / Screenshot <span class="text-red-400">*</span></label>
                             <input type="file" id="pay-screenshot" accept="image/*" required class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
                         </div>
                         <button type="submit" id="btn-submit-pay" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition">
-                            Submit ₹500 Payment for Verification
+                            Submit ₹199 Payment for Verification
                         </button>
                     </form>
                 </div>
@@ -269,9 +269,9 @@
 
             <!-- TAB 4: REFERRALS -->
             <section id="tab-referrals" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Referral Program (₹199 / Referral)</h2>
+                <h2 class="text-2xl font-bold text-white">Referral Program (₹300 / Referral)</h2>
                 <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4">
-                    <p class="text-slate-300 text-sm">Apne doston ko invite karein. Har valid referral par aapko <span class="text-emerald-400 font-bold">₹199</span> milenge! Withdrawal unlock karne ke liye kam se kam <b>3 logon ko refer</b> karna zaroori hai.</p>
+                    <p class="text-slate-300 text-sm">Apne doston ko invite karein. Har valid referral par aapko <span class="text-emerald-400 font-bold">₹300</span> milenge! Withdrawal unlock karne ke liye kam se kam <b>3 logon ko refer</b> karna zaroori hai.</p>
                     <div>
                         <label class="block text-xs text-slate-400 mb-1">Aapka Unique Referral Link</label>
                         <div class="flex gap-2">
@@ -287,11 +287,11 @@
                 <h2 class="text-2xl font-bold text-white">Terms & Conditions</h2>
                 <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
                     <ul class="list-disc pl-5 space-y-3">
-                        <li><strong class="text-white">Account Activation (₹500 Fee):</strong> Agent account activate karne ke liye ₹500 ka one-time payment karna zaroori hai. Fake screenshot ya galat UTR dene par account suspend kar diya jayega.</li>
+                        <li><strong class="text-white">Account Activation (₹199 Single-Time Deposit):</strong> Agent account activate karne ke liye ₹199 ka one-time deposit karna zaroori hai. Fake screenshot ya galat UTR dene par account suspend kar diya jayega.</li>
                         <li><strong class="text-white">Minimum 3 Referrals for Withdrawal:</strong> Apni kamai ko withdraw karne ke liye kam se kam <span class="text-emerald-400 font-semibold">3 valid logon ko refer</span> karna anivarya hai. Uske bina withdrawal unlock nahi hoga.</li>
                         <li><strong class="text-white">Monthly Payment Date (5th of every month):</strong> Reel approve hone ke baad, aapka poora payment <span class="text-amber-400 font-semibold">har mahine ki 5 tareekh (5th)</span> ko aapke bank/UPI mein bheja jayega.</li>
                         <li><strong class="text-white">Manual Approval System:</strong> Har upload kiya gaya MP4 video pehle 'Pending' status mein jayega. Admin verification ke baad hi 'Approved' hoga aur ₹60 Reels Earning mein judenge.</li>
-                        <li><strong class="text-white">Referral Bonus:</strong> Har valid referral par aapko ₹199 diye jayenge.</li>
+                        <li><strong class="text-white">Referral Bonus:</strong> Har valid referral par aapko ₹300 diye jayenge.</li>
                         <li><strong class="text-white">Video Quality & Originality:</strong> Video sirf MP4 format mein hona chahiye aur topic, hashtags aur description sahi se bhare hone chahiye. Duplicate ya copyright video reject kar diya jayega.</li>
                     </ul>
                 </div>
@@ -340,7 +340,7 @@
             }
         });
 
-        // 2. CHECK ₹500 PAYMENT STATUS
+        // 2. CHECK ₹199 PAYMENT STATUS
         function checkPaymentStatus(uid) {
             const q = query(collection(db, "payments"), where("uid", "==", uid));
             onSnapshot(q, (snapshot) => {
@@ -384,7 +384,7 @@
             });
         }
 
-        // 3. SUBMIT ₹500 PAYMENT PROOF
+        // 3. SUBMIT ₹199 PAYMENT PROOF
         window.handlePaymentSubmit = async function(e) {
             e.preventDefault();
             if (!currentUser) return;
@@ -399,14 +399,14 @@
                     uid: currentUser.uid,
                     agentName: currentUser.displayName || currentUser.email,
                     email: currentUser.email,
-                    amount: 500,
+                    amount: 199,
                     utr: utr,
                     fileName: fileName,
                     date: today,
                     status: "pending",
                     createdAt: new Date()
                 });
-                alert("₹500 Payment proof submitted! Bank verify karne ke baad aapka account active kar diya jayega.");
+                alert("₹199 Payment proof submitted! Bank verify karne ke baad aapka account active kar diya jayega.");
                 document.getElementById('payment-form').reset();
             } catch (err) {
                 alert("Error submitting payment: " + err.message);
@@ -456,7 +456,7 @@
 
                 const reelsEarning = approvedCount * 60;
                 const referralCount = 0;
-                const referralEarning = referralCount * 199;
+                const referralEarning = referralCount * 300;
 
                 document.getElementById('stat-reels-count').textContent = approvedCount;
                 document.getElementById('stat-reels-earning').textContent = reelsEarning;

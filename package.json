@@ -1,0 +1,14 @@
+{
+  "name": "creatorsink",
+  "version": "1.0.0",
+  "description": "Creator Sink - Next-Gen Digital Media Hub",
+  "type": "module",
+  "scripts": {},
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  },
+  "devDependencies": {},
+  "keywords": ["analytics", "vercel"],
+  "author": "",
+  "license": "ISC"
+}

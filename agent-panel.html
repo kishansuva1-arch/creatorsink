@@ -328,6 +328,39 @@
         const db = getFirestore(app);
 
         let currentUser = null;
+        let currentTab = 'dashboard';
+        const validTabs = ['dashboard', 'payment', 'upload', 'completed', 'referrals', 'terms'];
+
+        // --- History / Back Button Navigation Setup ---
+        function applyTabUI(tabName) {
+            if (!validTabs.includes(tabName)) tabName = 'dashboard';
+            currentTab = tabName;
+
+            validTabs.forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`btn-${t}`);
+                if (btn) btn.classList.remove('active');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`btn-${tabName}`);
+            if (activeBtn) activeBtn.classList.add('active');
+        }
+
+        // Initial History State
+        const initialHash = window.location.hash.replace('#', '');
+        const startTab = validTabs.includes(initialHash) ? initialHash : 'dashboard';
+        history.replaceState({ tab: startTab }, "", `#${startTab}`);
+        applyTabUI(startTab);
+
+        // Listen for Phone/Browser Back Button
+        window.addEventListener('popstate', (event) => {
+            if (event.state && event.state.tab) {
+                applyTabUI(event.state.tab);
+            } else {
+                applyTabUI('dashboard');
+            }
+        });
 
         // 1. AUTH GATE
         onAuthStateChanged(auth, (user) => {
@@ -521,16 +554,11 @@
             });
         }
 
-        // 7. TAB SWITCHER
+        // 7. TAB SWITCHER (with History State)
         window.switchTab = function(tabName) {
-            ['dashboard', 'payment', 'upload', 'completed', 'referrals', 'terms'].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`btn-${t}`);
-                if(btn) btn.classList.remove('active');
-            });
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`btn-${tabName}`);
-            if(activeBtn) activeBtn.classList.add('active');
+            if (currentTab === tabName) return;
+            applyTabUI(tabName);
+            history.pushState({ tab: tabName }, "", `#${tabName}`);
         }
 
         // 8. COPY FUNCTIONS

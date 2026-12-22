@@ -3,311 +3,392 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creator Sink - Agent Panel</title>
-    
-    <!-- Vercel Web Analytics -->
+    <title>Creator Sink — Agent Panel</title>
+
     <script>
         window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
     </script>
     <script defer src="/_vercel/insights/script.js"></script>
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #0b0f19;
-            color: #e2e8f0;
-            font-family: 'Inter', sans-serif;
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+            --accent: #f59e0b;
         }
+        * { -webkit-font-smoothing: antialiased; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .sidebar-btn { border-left: 3px solid transparent; }
         .sidebar-btn.active {
-            background-color: #1e293b;
-            border-left: 4px solid #f59e0b;
-            color: #f59e0b;
+            background: #fff7ed;
+            border-left-color: var(--accent);
+            color: #b45309;
+            font-weight: 600;
+        }
+        .sidebar-btn:hover:not(.active) { background: #f1f5f9; }
+        .sidebar-btn.locked { opacity: 0.55; cursor: not-allowed; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 0.375rem;
+            padding: 0.25rem 0.625rem; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 600; border: 1px solid transparent;
+        }
+        .badge-amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .badge-green { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .badge-red   { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+        .badge-slate { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+        .input-field {
+            width: 100%; background: #ffffff; border: 1px solid var(--border);
+            border-radius: 0.5rem; padding: 0.625rem 0.875rem;
+            font-size: 0.875rem; color: var(--text);
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .input-field:focus {
+            outline: none; border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+        }
+        .input-field:disabled {
+            background: #f1f5f9; color: #94a3b8; cursor: not-allowed;
+        }
+        .btn-primary {
+            background: var(--accent); color: #111827; font-weight: 700;
+            border-radius: 0.5rem; padding: 0.625rem 1rem;
+            font-size: 0.875rem; transition: background .15s;
+        }
+        .btn-primary:hover:not(:disabled) { background: #d97706; }
+        .btn-primary:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+        .btn-secondary {
+            background: #f1f5f9; color: #334155; font-weight: 600;
+            border-radius: 0.5rem; padding: 0.5rem 0.875rem;
+            font-size: 0.8125rem; transition: background .15s;
+        }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .lock-overlay {
+            background: rgba(248, 250, 252, 0.85);
+            backdrop-filter: blur(3px);
+            border-radius: 0.75rem;
         }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden">
+<body class="min-h-screen">
 
-    <!-- Security Loader (Auth Gate) -->
-    <div id="auth-loader" class="fixed inset-0 bg-[#0b0f19] z-50 flex flex-col items-center justify-center">
+    <div id="auth-loader" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
         <div class="w-10 h-10 border-4 border-amber-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <p class="text-slate-400 text-sm">Verifying session...</p>
+        <p class="text-slate-500 text-sm font-medium">Verifying session…</p>
     </div>
 
-    <!-- Left Sidebar (Fixed Bar) -->
-    <aside class="w-64 bg-[#111827] border-r border-slate-800 flex flex-col justify-between hidden md:flex" id="sidebar">
-        <div>
-            <!-- Logo -->
-            <div class="p-6 border-b border-slate-800">
-                <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded bg-amber-500 flex items-center justify-center font-bold text-black">CS</div>
-                    <div>
-                        <h1 class="font-bold text-white leading-tight">Creator Sink</h1>
-                        <span class="text-xs text-slate-400">Agent Panel</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Agent Menu -->
-            <div class="px-3 py-4">
-                <p class="px-3 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Agent Menu</p>
-                <nav class="space-y-1">
-                    <button onclick="switchTab('dashboard')" id="btn-dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
-                        <span>📊</span> Dashboard
-                    </button>
-                    <button onclick="switchTab('payment')" id="btn-payment" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-amber-400 hover:bg-slate-800 transition">
-                        <span>💳</span> Activate Account (₹199)
-                    </button>
-                    <button onclick="switchTab('upload')" id="btn-upload" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
-                        <span>🎬</span> Upload Video (Task)
-                    </button>
-                    <button onclick="switchTab('completed')" id="btn-completed" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
-                        <span>✅</span> Work Completed
-                    </button>
-                    <button onclick="switchTab('referrals')" id="btn-referrals" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
-                        <span>🎁</span> Referrals (₹300)
-                    </button>
-                    <button onclick="switchTab('terms')" id="btn-terms" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg text-slate-300 hover:bg-slate-800 transition">
-                        <span>📜</span> Terms & Conditions
-                    </button>
-                </nav>
-            </div>
-        </div>
-
-        <!-- User Info & Sign Out -->
-        <div class="p-4 border-t border-slate-800">
-            <div class="flex items-center gap-3 mb-3 px-2">
-                <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center font-bold text-amber-400" id="user-initial">A</div>
-                <div class="overflow-hidden">
-                    <p class="text-sm font-medium text-white truncate" id="user-name">Loading...</p>
-                    <p class="text-xs text-slate-400 truncate" id="user-email">...</p>
-                </div>
-            </div>
-            <button onclick="signOutUser()" class="w-full py-2 bg-slate-800 hover:bg-red-900/40 text-red-400 text-xs font-semibold rounded-lg transition">
-                Sign Out
-            </button>
-        </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <main class="flex-1 flex flex-col overflow-y-auto">
-        <!-- Mobile Header -->
-        <header class="md:hidden bg-[#111827] border-b border-slate-800 p-4 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded bg-amber-500 flex items-center justify-center font-bold text-black text-sm">CS</div>
-                <span class="font-bold text-white">Creator Sink</span>
-            </div>
-            <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-slate-300 p-1">
-                ☰ Menu
-            </button>
-        </header>
-
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-[#111827] border-b border-slate-800 p-3 space-y-1">
-            <button onclick="switchTab('dashboard'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">📊 Dashboard</button>
-            <button onclick="switchTab('payment'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-amber-400 font-semibold hover:bg-slate-800 rounded">💳 Activate Account (₹199)</button>
-            <button onclick="switchTab('upload'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎬 Upload Video (Task)</button>
-            <button onclick="switchTab('completed'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">✅ Work Completed</button>
-            <button onclick="switchTab('referrals'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">🎁 Referrals (₹300)</button>
-            <button onclick="switchTab('terms'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 rounded">📜 Terms & Conditions</button>
-            <button onclick="signOutUser()" class="block w-full text-left px-3 py-2 text-sm text-red-400 hover:bg-slate-800 rounded">Sign Out</button>
-        </div>
-
-        <div class="p-6 md:p-8 max-w-5xl w-full mx-auto">
-            
-            <!-- TAB 1: DASHBOARD -->
-            <section id="tab-dashboard" class="space-y-6">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <h2 class="text-2xl font-bold text-white">Dashboard Overview</h2>
-                    <span id="account-badge" class="px-3 py-1 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-full text-xs font-medium">● Account Inactive (Pay ₹199)</span>
-                </div>
-
-                <!-- Separate Earnings Boxes -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Total Earnings -->
-                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                        <p class="text-xs text-slate-400 mb-1">Total Earnings</p>
-                        <h3 class="text-3xl font-bold text-white">₹<span id="stat-total-earning">0</span></h3>
-                        <p class="text-[11px] text-slate-500 mt-2">Reels + Referral Total</p>
-                    </div>
-                    <!-- Reels Earning Box -->
-                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                        <p class="text-xs text-slate-400 mb-1">Reels Earning</p>
-                        <h3 class="text-3xl font-bold text-amber-400">₹<span id="stat-reels-earning">0</span></h3>
-                        <p class="text-[11px] text-slate-500 mt-2"><span id="stat-reels-count">0</span> approved reels (₹60/reel)</p>
-                    </div>
-                    <!-- Referral Earning Box -->
-                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                        <p class="text-xs text-slate-400 mb-1">Referral Earning</p>
-                        <h3 class="text-3xl font-bold text-emerald-400">₹<span id="stat-referral-earning">0</span></h3>
-                        <p class="text-[11px] text-slate-500 mt-2"><span id="stat-referral-count">0</span> referrals (₹300/ref)</p>
-                    </div>
-                    <!-- Withdrawal Status -->
-                    <div class="bg-[#111827] border border-slate-800 rounded-xl p-5">
-                        <p class="text-xs text-slate-400 mb-1">Withdrawal Status</p>
-                        <h3 class="text-lg font-bold text-slate-200 mt-1" id="withdrawal-status">Locked (0/3 Refs)</h3>
-                        <p class="text-[11px] text-amber-500 mt-2">Min. 3 referrals required</p>
-                    </div>
-                </div>
-
-                <!-- Payment Banner (Auto-hides when approved) -->
-                <div id="payment-banner" class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div>
-                        <h3 class="font-bold text-amber-400 text-lg">₹199 Single-Time Deposit Pending</h3>
-                        <p class="text-sm text-slate-300 mt-1">Usi UPI se payment karna jis UPI mein aap payout lena chahte ho.</p>
-                    </div>
-                    <button onclick="switchTab('payment')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-bold text-sm rounded-lg whitespace-nowrap transition">
-                        Pay ₹199 Now →
-                    </button>
-                </div>
-
-                <!-- Quick Actions -->
-                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6">
-                    <h3 class="font-semibold text-white mb-2">Quick Actions</h3>
-                    <p class="text-sm text-slate-400 mb-4">Apna naya MP4 reel task upload karein ya referral link share karke earning badhayein.</p>
-                    <button onclick="switchTab('upload')" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold text-sm rounded-lg transition">
-                        + Upload New Reel (₹60)
-                    </button>
-                </div>
-            </section>
-
-            <!-- TAB: PAYMENT (₹199 ACTIVATION) -->
-            <section id="tab-payment" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Activate Account (₹199 Deposit)</h2>
-                
-                <!-- Payment Status Box -->
-                <div id="payment-status-box" class="bg-[#111827] border border-slate-800 rounded-xl p-5 flex items-center justify-between">
-                    <div>
-                        <p class="text-xs text-slate-400">Payment Verification Status</p>
-                        <p class="text-lg font-bold text-amber-400 mt-0.5" id="pay-status-text">Not Paid Yet</p>
-                    </div>
-                    <span id="pay-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Unpaid</span>
-                </div>
-
-                <!-- Step 1: Pay via UPI -->
-                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4">
-                    <h3 class="font-semibold text-white">Step 1: Pay ₹199 via UPI</h3>
-                    <p class="text-sm text-slate-400">Neeche di gayi UPI ID par ₹199 bhejein ya seedha mobile app se pay karein:</p>
-                    
-                    <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center bg-[#0b0f19] border border-slate-700 rounded-lg p-4">
-                        <div class="flex-1">
-                            <p class="text-xs text-slate-500">UPI ID</p>
-                            <!-- YAHAN APNI ASLI UPI ID DALEN -->
-                            <p class="text-base font-mono font-bold text-amber-400" id="admin-upi-id">kishansuva1-2@okicici</p>
-                        </div>
-                        <button onclick="copyUPI()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold rounded-lg transition">Copy UPI ID</button>
-                        <a href="upi://pay?pa=kishansuva1-2@okicici&pn=CreatorSink&am=199&cu=INR&tn=AgentActivation" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg text-center transition">
-                            Open UPI App (₹199)
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Step 2: Submit UTR & Screenshot -->
-                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6">
-                    <h3 class="font-semibold text-white mb-4">Step 2: Submit Payment Proof</h3>
-                    <form id="payment-form" onsubmit="handlePaymentSubmit(event)" class="space-y-4">
+    <div class="flex min-h-screen">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-white border-r border-slate-200 flex-col justify-between hidden md:flex shrink-0">
+            <div>
+                <div class="px-5 py-5 border-b border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center font-extrabold text-black text-sm">CS</div>
                         <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">12-Digit UTR / Transaction ID <span class="text-red-400">*</span></label>
-                            <input type="text" id="pay-utr" placeholder="e.g., 435212345678" required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
-                            <p class="text-[11px] text-slate-500 mt-1">Bank/UPI app mein payment successful hone ke baad UTR number zaroor milega. Admin isse bank statement se verify karenge.</p>
+                            <h1 class="font-bold text-slate-900 leading-tight text-sm">Creator Sink</h1>
+                            <span class="text-xs text-slate-500">Agent Panel</span>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">₹199 Payment Receipt / Screenshot <span class="text-red-400">*</span></label>
-                            <input type="file" id="pay-screenshot" accept="image/*" required class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
-                        </div>
-                        <button type="submit" id="btn-submit-pay" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition">
-                            Submit ₹199 Payment for Verification
+                    </div>
+                </div>
+
+                <div class="px-3 py-4">
+                    <p class="px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Menu</p>
+                    <nav class="space-y-0.5">
+                        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="sidebar-btn active w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-700 transition text-left">
+                            <span>📊</span> Dashboard
                         </button>
-                    </form>
-                </div>
-            </section>
-
-            <!-- TAB 2: UPLOAD VIDEO -->
-            <section id="tab-upload" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Upload Reel / Task</h2>
-                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6">
-                    <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">Select Video (MP4 Format Only)</label>
-                            <input type="file" id="reel-file" accept="video/mp4" required class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">Reel Topic / Title</label>
-                            <input type="text" id="reel-topic" placeholder="e.g., Top 5 AI Tools for Creators" required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">Hashtags</label>
-                            <input type="text" id="reel-hashtags" placeholder="e.g., #reels #creatorsink #trending" required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-300 mb-1">Description / Caption</label>
-                            <textarea id="reel-desc" rows="3" placeholder="Video ka poora description yahan likhein..." required class="w-full bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
-                        </div>
-                        <button type="submit" class="w-full py-3 bg-amber-500 hover:bg-amber-600 text-black font-bold rounded-lg transition">
-                            Submit Reel Task (Pending Manual Approval)
+                        <button onclick="switchTab('payment')" id="btn-payment" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-700 transition text-left">
+                            <span>💳</span> Activate (₹199)
                         </button>
-                    </form>
+                        <button onclick="switchTab('upload')" id="btn-upload" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-700 transition text-left">
+                            <span>🎬</span> Upload Reel
+                            <span id="upload-lock-icon" class="ml-auto text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-bold">LOCKED</span>
+                        </button>
+                        <button onclick="switchTab('completed')" id="btn-completed" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-700 transition text-left">
+                            <span>✅</span> Completed Work
+                        </button>
+                        <button onclick="switchTab('referrals')" id="btn-referrals" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-700 transition text-left">
+                            <span>🎁</span> Referrals
+                        </button>
+                        <button onclick="switchTab('terms')" id="btn-terms" class="sidebar-btn w-full flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg text-slate-700 transition text-left">
+                            <span>📜</span> Terms
+                        </button>
+                    </nav>
                 </div>
-            </section>
+            </div>
 
-            <!-- TAB 3: WORK COMPLETED -->
-            <section id="tab-completed" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Completed Work & History</h2>
-                <div class="bg-[#111827] border border-slate-800 rounded-xl overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-sm">
-                            <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase">
-                                <tr>
-                                    <th class="px-6 py-4">Date</th>
-                                    <th class="px-6 py-4">Topic</th>
-                                    <th class="px-6 py-4">File</th>
-                                    <th class="px-6 py-4">Earning</th>
-                                    <th class="px-6 py-4">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="history-table-body" class="divide-y divide-slate-800 text-slate-300">
-                                <tr>
-                                    <td colspan="5" class="px-6 py-8 text-center text-slate-500">Abhi tak koi reel upload nahi hui hai.</td>
-                                </tr>
-                            </tbody>
-                        </table>
+            <div class="p-4 border-t border-slate-200">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-9 h-9 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-sm" id="user-initial">A</div>
+                    <div class="overflow-hidden">
+                        <p class="text-sm font-semibold text-slate-900 truncate" id="user-name">Loading…</p>
+                        <p class="text-xs text-slate-500 truncate" id="user-email">…</p>
                     </div>
                 </div>
-            </section>
+                <button onclick="signOutUser()" class="w-full py-2 bg-slate-100 hover:bg-red-50 text-red-600 text-xs font-semibold rounded-lg transition">
+                    Sign Out
+                </button>
+            </div>
+        </aside>
 
-            <!-- TAB 4: REFERRALS -->
-            <section id="tab-referrals" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Referral Program (₹300 / Referral)</h2>
-                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4">
-                    <p class="text-slate-300 text-sm">Apne doston ko invite karein. Har valid referral par aapko <span class="text-emerald-400 font-bold">₹300</span> milenge! Withdrawal unlock karne ke liye kam se kam <b>3 logon ko refer</b> karna zaroori hai.</p>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Aapka Unique Referral Link</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="ref-link" readonly value="https://creatorsink.in/?ref=loading..." class="flex-1 bg-[#0b0f19] border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-amber-400">
-                            <button onclick="copyRefLink()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-black font-semibold text-sm rounded-lg transition">Copy Link</button>
+        <div class="flex-1 flex flex-col min-w-0">
+            <header class="md:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-md bg-amber-500 flex items-center justify-center font-extrabold text-black text-xs">CS</div>
+                    <span class="font-bold text-slate-900 text-sm">Creator Sink</span>
+                </div>
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="text-slate-600 text-sm font-semibold px-2 py-1 rounded hover:bg-slate-100">
+                    ☰ Menu
+                </button>
+            </header>
+
+            <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 p-3 space-y-1">
+                <button onclick="switchTab('dashboard'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-700 rounded hover:bg-slate-100">📊 Dashboard</button>
+                <button onclick="switchTab('payment'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-700 rounded hover:bg-slate-100">💳 Activate (₹199)</button>
+                <button onclick="switchTab('upload'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-700 rounded hover:bg-slate-100">🎬 Upload Reel <span id="mobile-upload-lock" class="text-[10px] bg-slate-200 text-slate-600 px-1.5 py-0.5 rounded font-bold ml-1">LOCKED</span></button>
+                <button onclick="switchTab('completed'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-700 rounded hover:bg-slate-100">✅ Completed Work</button>
+                <button onclick="switchTab('referrals'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-700 rounded hover:bg-slate-100">🎁 Referrals</button>
+                <button onclick="switchTab('terms'); this.parentElement.classList.add('hidden')" class="block w-full text-left px-3 py-2 text-sm text-slate-700 rounded hover:bg-slate-100">📜 Terms</button>
+                <button onclick="signOutUser()" class="block w-full text-left px-3 py-2 text-sm text-red-600 rounded hover:bg-red-50">Sign Out</button>
+            </div>
+
+            <main class="flex-1 overflow-y-auto">
+                <div class="max-w-5xl mx-auto w-full px-5 py-6 md:px-8 md:py-8">
+
+                    <!-- DASHBOARD -->
+                    <section id="tab-dashboard" class="space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-2xl font-bold text-slate-900">Dashboard</h2>
+                                <p class="text-sm text-slate-500 mt-1">Apna progress aur earnings ek jagah dekho.</p>
+                            </div>
+                            <span id="account-badge" class="badge badge-amber">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                Account Inactive — Pay ₹199
+                            </span>
                         </div>
-                    </div>
-                </div>
-            </section>
 
-            <!-- TAB 5: TERMS & CONDITIONS -->
-            <section id="tab-terms" class="hidden space-y-6">
-                <h2 class="text-2xl font-bold text-white">Terms & Conditions</h2>
-                <div class="bg-[#111827] border border-slate-800 rounded-xl p-6 space-y-4 text-sm text-slate-300 leading-relaxed">
-                    <ul class="list-disc pl-5 space-y-3">
-                        <li><strong class="text-white">Account Activation (₹199 Single-Time Deposit):</strong> Agent account activate karne ke liye ₹199 ka one-time deposit karna zaroori hai. Fake screenshot ya galat UTR dene par account suspend kar diya jayega.</li>
-                        <li><strong class="text-white">Minimum 3 Referrals for Withdrawal:</strong> Apni kamai ko withdraw karne ke liye kam se kam <span class="text-emerald-400 font-semibold">3 valid logon ko refer</span> karna anivarya hai. Uske bina withdrawal unlock nahi hoga.</li>
-                        <li><strong class="text-white">Monthly Payment Date (5th of every month):</strong> Reel approve hone ke baad, aapka poora payment <span class="text-amber-400 font-semibold">har mahine ki 5 tareekh (5th)</span> ko aapke bank/UPI mein bheja jayega.</li>
-                        <li><strong class="text-white">Manual Approval System:</strong> Har upload kiya gaya MP4 video pehle 'Pending' status mein jayega. Admin verification ke baad hi 'Approved' hoga aur ₹60 Reels Earning mein judenge.</li>
-                        <li><strong class="text-white">Referral Bonus:</strong> Har valid referral par aapko ₹300 diye jayenge.</li>
-                        <li><strong class="text-white">Video Quality & Originality:</strong> Video sirf MP4 format mein hona chahiye aur topic, hashtags aur description sahi se bhare hone chahiye. Duplicate ya copyright video reject kar diya jayega.</li>
-                    </ul>
-                </div>
-            </section>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="card p-5">
+                                <p class="text-xs text-slate-500 font-medium">Total Earnings</p>
+                                <h3 class="text-2xl font-extrabold text-slate-900 mt-1">₹<span id="stat-total-earning">0</span></h3>
+                                <p class="text-[11px] text-slate-400 mt-2">Reels + Referral</p>
+                            </div>
+                            <div class="card p-5">
+                                <p class="text-xs text-slate-500 font-medium">Reels Earning</p>
+                                <h3 class="text-2xl font-extrabold text-amber-600 mt-1">₹<span id="stat-reels-earning">0</span></h3>
+                                <p class="text-[11px] text-slate-400 mt-2"><span id="stat-reels-count">0</span> approved · ₹60/reel</p>
+                            </div>
+                            <div class="card p-5">
+                                <p class="text-xs text-slate-500 font-medium">Referral Earning</p>
+                                <h3 class="text-2xl font-extrabold text-emerald-600 mt-1">₹<span id="stat-referral-earning">0</span></h3>
+                                <p class="text-[11px] text-slate-400 mt-2"><span id="stat-referral-count">0</span> referrals · ₹300/ref</p>
+                            </div>
+                            <div class="card p-5">
+                                <p class="text-xs text-slate-500 font-medium">Withdrawal Status</p>
+                                <h3 class="text-base font-bold text-slate-900 mt-1" id="withdrawal-status">Locked (0/3 Refs)</h3>
+                                <p class="text-[11px] text-amber-600 mt-2">Min. 3 referrals required</p>
+                            </div>
+                        </div>
 
+                        <div id="payment-banner" class="card p-5 border-amber-200 bg-amber-50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                            <div>
+                                <h3 class="font-bold text-amber-700 text-base">₹199 Single-Time Deposit Pending</h3>
+                                <p class="text-sm text-amber-700/80 mt-1">Usi UPI se payment karo jisme payout lena chahte ho.</p>
+                            </div>
+                            <button onclick="switchTab('payment')" class="btn-primary whitespace-nowrap">
+                                Pay ₹199 Now →
+                            </button>
+                        </div>
+
+                        <div class="card p-5">
+                            <h3 class="font-semibold text-slate-900 text-sm mb-1">Quick Action</h3>
+                            <p class="text-sm text-slate-500 mb-4">Naya MP4 reel task upload karo ya referral link share karke earning badhao.</p>
+                            <button onclick="switchTab('upload')" id="dashboard-upload-btn" class="btn-primary" disabled>
+                                + Upload New Reel (₹60) — Locked
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- PAYMENT -->
+                    <section id="tab-payment" class="hidden space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Activate Account</h2>
+                            <p class="text-sm text-slate-500 mt-1">₹199 one-time deposit ke baad account activate ho jaata hai.</p>
+                        </div>
+
+                        <div id="payment-status-box" class="card p-5 flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-slate-500 font-medium">Verification Status</p>
+                                <p class="text-lg font-bold text-amber-600 mt-0.5" id="pay-status-text">Not Paid Yet</p>
+                            </div>
+                            <span id="pay-status-badge" class="badge badge-slate">Unpaid</span>
+                        </div>
+
+                        <div class="card p-5 space-y-4">
+                            <h3 class="font-semibold text-slate-900 text-sm">Step 1 · Pay ₹199 via UPI</h3>
+                            <p class="text-sm text-slate-500">Neeche di gayi UPI ID par ₹199 bhejo ya seedha app se pay karo:</p>
+
+                            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center bg-slate-50 border border-slate-200 rounded-lg p-4">
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-[11px] text-slate-500 font-medium">UPI ID</p>
+                                    <p class="text-base font-mono font-bold text-slate-900 truncate" id="admin-upi-id">kishansuva1-2@okicici</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <button onclick="copyUPI()" class="btn-secondary">Copy</button>
+                                    <a href="upi://pay?pa=kishansuva1-2@okicici&pn=CreatorSink&am=199&cu=INR&tn=AgentActivation" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg text-center transition whitespace-nowrap">
+                                        Open UPI App
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card p-5">
+                            <h3 class="font-semibold text-slate-900 text-sm mb-4">Step 2 · Submit Payment Proof</h3>
+                            <form id="payment-form" onsubmit="handlePaymentSubmit(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">12-Digit UTR / Transaction ID <span class="text-red-500">*</span></label>
+                                    <input type="text" id="pay-utr" placeholder="e.g., 435212345678" required class="input-field">
+                                    <p class="text-[11px] text-slate-500 mt-1">Payment successful hone ke baad UTR milega. Admin bank statement se verify karega.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Payment Receipt / Screenshot <span class="text-red-500">*</span></label>
+                                    <input type="file" id="pay-screenshot" accept="image/*" required class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
+                                </div>
+                                <button type="submit" id="btn-submit-pay" class="btn-primary w-full">Submit for Verification</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- UPLOAD (GATED) -->
+                    <section id="tab-upload" class="hidden space-y-6 relative">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Upload Reel</h2>
+                            <p class="text-sm text-slate-500 mt-1">MP4 video + details submit karo. Manual approval ke baad ₹60 credit hoga.</p>
+                        </div>
+
+                        <!-- LOCK OVERLAY -->
+                        <div id="upload-lock-overlay" class="lock-overlay absolute inset-0 z-20 flex items-center justify-center p-6">
+                            <div class="card p-8 max-w-md text-center">
+                                <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-2xl">🔒</div>
+                                <h3 class="text-lg font-bold text-slate-900 mb-2">Upload Locked</h3>
+                                <p class="text-sm text-slate-500 mb-1">Reel upload karne ke liye pehle ₹199 deposit karna zaroori hai.</p>
+                                <p class="text-sm text-slate-500 mb-5">Payment admin dwara verify hone ke baad upload unlock ho jayega.</p>
+                                <button onclick="switchTab('payment')" class="btn-primary w-full">
+                                    Activate Account (₹199) →
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="upload-form-wrap" class="card p-5 opacity-50 pointer-events-none">
+                            <form id="upload-form" onsubmit="handleUpload(event)" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Video File (MP4 only)</label>
+                                    <input type="file" id="reel-file" accept="video/mp4" required class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" disabled>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Reel Topic / Title</label>
+                                    <input type="text" id="reel-topic" placeholder="e.g., Top 5 AI Tools for Creators" required class="input-field" disabled>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Hashtags</label>
+                                    <input type="text" id="reel-hashtags" placeholder="#reels #creatorsink #trending" required class="input-field" disabled>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-slate-700 mb-1">Description / Caption</label>
+                                    <textarea id="reel-desc" rows="3" placeholder="Video ka poora description yahan likho…" required class="input-field" disabled></textarea>
+                                </div>
+                                <button type="submit" id="upload-submit-btn" class="btn-primary w-full" disabled>Submit Reel Task</button>
+                            </form>
+                        </div>
+                    </section>
+
+                    <!-- COMPLETED -->
+                    <section id="tab-completed" class="hidden space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Completed Work</h2>
+                            <p class="text-sm text-slate-500 mt-1">Uploaded reels aur unka approval status.</p>
+                        </div>
+                        <div class="card overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider">
+                                        <tr>
+                                            <th class="px-5 py-3 font-semibold">Date</th>
+                                            <th class="px-5 py-3 font-semibold">Topic</th>
+                                            <th class="px-5 py-3 font-semibold">File</th>
+                                            <th class="px-5 py-3 font-semibold">Earning</th>
+                                            <th class="px-5 py-3 font-semibold">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-table-body" class="divide-y divide-slate-100 text-slate-700">
+                                        <tr>
+                                            <td colspan="5" class="px-5 py-10 text-center text-slate-400 text-sm">Abhi tak koi reel upload nahi hui hai.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- REFERRALS -->
+                    <section id="tab-referrals" class="hidden space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Referral Program</h2>
+                            <p class="text-sm text-slate-500 mt-1">Har valid referral par <span class="text-emerald-600 font-semibold">₹300</span> milte hain.</p>
+                        </div>
+                        <div class="card p-5 space-y-4">
+                            <p class="text-sm text-slate-600">Withdrawal unlock karne ke liye kam se kam <b class="text-slate-900">3 logon</b> ko refer karna zaroori hai.</p>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-500 mb-1">Aapka Unique Referral Link</label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="ref-link" readonly value="https://creatorsink.in/?ref=loading..." class="input-field font-mono text-amber-600 flex-1">
+                                    <button onclick="copyRefLink()" class="btn-primary whitespace-nowrap">Copy Link</button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- TERMS -->
+                    <section id="tab-terms" class="hidden space-y-6">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Terms & Conditions</h2>
+                            <p class="text-sm text-slate-500 mt-1">Program ke niyam aur shartein.</p>
+                        </div>
+                        <div class="card p-6 space-y-4 text-sm text-slate-600 leading-relaxed">
+                            <ul class="list-disc pl-5 space-y-3">
+                                <li><strong class="text-slate-900">Account Activation (₹199 single-time deposit):</strong> Agent account activate karne ke liye ₹199 one-time deposit zaroori hai. Fake screenshot ya galat UTR dene par account suspend ho sakta hai.</li>
+                                <li><strong class="text-slate-900">Upload Lock:</strong> Jab tak aapka ₹199 payment admin dwara verify nahi ho jaata, tab tak Reel Upload section locked rahega.</li>
+                                <li><strong class="text-slate-900">Minimum 3 Referrals for Withdrawal:</strong> Kamai withdraw karne ke liye kam se kam <span class="text-emerald-600 font-semibold">3 valid referrals</span> zaroori hain. Uske bina withdrawal unlock nahi hoga.</li>
+                                <li><strong class="text-slate-900">Monthly Payment Date (5th):</strong> Reel approve hone ke baad payment <span class="text-amber-600 font-semibold">har mahine ki 5 tareekh</span> ko bank/UPI mein bheja jayega.</li>
+                                <li><strong class="text-slate-900">Manual Approval System:</strong> Har uploaded MP4 video pehle 'Pending' status mein jayega. Admin verification ke baad 'Approved' hoga aur ₹60 credit hoga.</li>
+                                <li><strong class="text-slate-900">Referral Bonus:</strong> Har valid referral par ₹300 diye jayenge.</li>
+                                <li><strong class="text-slate-900">Video Quality & Originality:</strong> Sirf MP4 format, sahi topic/hashtags/description. Duplicate ya copyright video reject hoga.</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
         </div>
-    </main>
+    </div>
 
-    <!-- Firebase SDK (Module) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
@@ -329,40 +410,78 @@
 
         let currentUser = null;
         let currentTab = 'dashboard';
+        let paymentApproved = false;
         const validTabs = ['dashboard', 'payment', 'upload', 'completed', 'referrals', 'terms'];
 
-        // --- History / Back Button Navigation Setup ---
         function applyTabUI(tabName) {
             if (!validTabs.includes(tabName)) tabName = 'dashboard';
             currentTab = tabName;
-
             validTabs.forEach(t => {
                 document.getElementById(`tab-${t}`).classList.add('hidden');
                 const btn = document.getElementById(`btn-${t}`);
                 if (btn) btn.classList.remove('active');
             });
-
             document.getElementById(`tab-${tabName}`).classList.remove('hidden');
             const activeBtn = document.getElementById(`btn-${tabName}`);
             if (activeBtn) activeBtn.classList.add('active');
         }
 
-        // Initial History State
         const initialHash = window.location.hash.replace('#', '');
         const startTab = validTabs.includes(initialHash) ? initialHash : 'dashboard';
         history.replaceState({ tab: startTab }, "", `#${startTab}`);
         applyTabUI(startTab);
 
-        // Listen for Phone/Browser Back Button
         window.addEventListener('popstate', (event) => {
-            if (event.state && event.state.tab) {
-                applyTabUI(event.state.tab);
-            } else {
-                applyTabUI('dashboard');
-            }
+            if (event.state && event.state.tab) applyTabUI(event.state.tab);
+            else applyTabUI('dashboard');
         });
 
-        // 1. AUTH GATE
+        // Payment gate: apply lock/unlock UI
+        function applyUploadLock() {
+            const overlay = document.getElementById('upload-lock-overlay');
+            const formWrap = document.getElementById('upload-form-wrap');
+            const submitBtn = document.getElementById('upload-submit-btn');
+            const file = document.getElementById('reel-file');
+            const topic = document.getElementById('reel-topic');
+            const hashtags = document.getElementById('reel-hashtags');
+            const desc = document.getElementById('reel-desc');
+            const dashBtn = document.getElementById('dashboard-upload-btn');
+            const lockIcon = document.getElementById('upload-lock-icon');
+            const mobileLock = document.getElementById('mobile-upload-lock');
+            const uploadNav = document.getElementById('btn-upload');
+
+            if (paymentApproved) {
+                overlay.classList.add('hidden');
+                formWrap.classList.remove('opacity-50', 'pointer-events-none');
+                submitBtn.disabled = false;
+                file.disabled = false;
+                topic.disabled = false;
+                hashtags.disabled = false;
+                desc.disabled = false;
+                dashBtn.disabled = false;
+                dashBtn.textContent = "+ Upload New Reel (₹60)";
+                if (lockIcon) lockIcon.classList.add('hidden');
+                if (mobileLock) mobileLock.classList.add('hidden');
+                if (uploadNav) uploadNav.classList.remove('locked');
+            } else {
+                overlay.classList.remove('hidden');
+                formWrap.classList.add('opacity-50', 'pointer-events-none');
+                submitBtn.disabled = true;
+                file.disabled = true;
+                topic.disabled = true;
+                hashtags.disabled = true;
+                desc.disabled = true;
+                dashBtn.disabled = true;
+                dashBtn.textContent = "+ Upload New Reel (₹60) — Locked";
+                if (lockIcon) lockIcon.classList.remove('hidden');
+                if (mobileLock) mobileLock.classList.remove('hidden');
+                if (uploadNav) uploadNav.classList.add('locked');
+            }
+        }
+
+        // Initial state: locked
+        applyUploadLock();
+
         onAuthStateChanged(auth, (user) => {
             if (!user) {
                 window.location.href = "https://creatorsink.in/";
@@ -372,15 +491,12 @@
                 document.getElementById('user-email').textContent = user.email;
                 document.getElementById('user-initial').textContent = (user.displayName || user.email || "A")[0].toUpperCase();
                 document.getElementById('ref-link').value = `https://creatorsink.in/?ref=${user.uid.substring(0,8)}`;
-                
                 document.getElementById('auth-loader').classList.add('hidden');
-                
                 loadUserReels(user.uid);
                 checkPaymentStatus(user.uid);
             }
         });
 
-        // 2. CHECK ₹199 PAYMENT STATUS
         function checkPaymentStatus(uid) {
             const q = query(collection(db, "payments"), where("uid", "==", uid));
             onSnapshot(q, (snapshot) => {
@@ -390,7 +506,9 @@
                 const payBadge = document.getElementById('pay-status-badge');
 
                 if (snapshot.empty) {
-                    return; // Default Unpaid
+                    paymentApproved = false;
+                    applyUploadLock();
+                    return;
                 }
 
                 let latestStatus = 'pending';
@@ -400,95 +518,89 @@
                     else if (data.status === 'rejected' && latestStatus !== 'approved') latestStatus = 'rejected';
                 });
 
+                paymentApproved = (latestStatus === 'approved');
+                applyUploadLock();
+
                 if (latestStatus === 'approved') {
-                    badge.textContent = "● Active Account";
-                    badge.className = "px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full text-xs font-medium";
+                    badge.className = "badge badge-green";
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Active Account';
                     banner.classList.add('hidden');
-                    payText.textContent = "Verified & Active ✅";
-                    payText.className = "text-lg font-bold text-emerald-400 mt-0.5";
+                    payText.textContent = "Verified & Active";
+                    payText.className = "text-lg font-bold text-emerald-600 mt-0.5";
                     payBadge.textContent = "Approved";
-                    payBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
+                    payBadge.className = "badge badge-green";
                 } else if (latestStatus === 'pending') {
-                    badge.textContent = "● Payment Under Review";
+                    badge.className = "badge badge-amber";
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Payment Under Review';
                     payText.textContent = "Pending Admin Verification";
+                    payText.className = "text-lg font-bold text-amber-600 mt-0.5";
                     payBadge.textContent = "Pending";
-                    payBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20";
+                    payBadge.className = "badge badge-amber";
                 } else if (latestStatus === 'rejected') {
-                    badge.textContent = "● Payment Rejected (Retry)";
-                    badge.className = "px-3 py-1 bg-red-500/10 text-red-400 border border-red-500/20 rounded-full text-xs font-medium";
-                    payText.textContent = "Rejected — Sahi UTR ke sath dobara submit karein";
-                    payText.className = "text-lg font-bold text-red-400 mt-0.5";
+                    badge.className = "badge badge-red";
+                    badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Payment Rejected';
+                    payText.textContent = "Rejected — sahi UTR ke saath retry karo";
+                    payText.className = "text-lg font-bold text-red-600 mt-0.5";
                     payBadge.textContent = "Rejected";
-                    payBadge.className = "px-3 py-1 rounded-full text-xs font-semibold bg-red-500/10 text-red-400 border border-red-500/20";
+                    payBadge.className = "badge badge-red";
                 }
             });
         }
 
-        // 3. SUBMIT ₹199 PAYMENT PROOF
         window.handlePaymentSubmit = async function(e) {
             e.preventDefault();
             if (!currentUser) return;
-
             const utr = document.getElementById('pay-utr').value.trim();
             const fileInput = document.getElementById('pay-screenshot');
             const fileName = fileInput.files[0] ? fileInput.files[0].name : "receipt.jpg";
             const today = new Date().toLocaleDateString('en-IN');
-
             try {
                 await addDoc(collection(db, "payments"), {
                     uid: currentUser.uid,
                     agentName: currentUser.displayName || currentUser.email,
                     email: currentUser.email,
                     amount: 199,
-                    utr: utr,
-                    fileName: fileName,
-                    date: today,
+                    utr, fileName, date: today,
                     status: "pending",
                     createdAt: new Date()
                 });
-                alert("₹199 Payment proof submitted! Bank verify karne ke baad aapka account active kar diya jayega.");
+                alert("Payment proof submitted! Verification ke baad account active ho jayega.");
                 document.getElementById('payment-form').reset();
             } catch (err) {
-                alert("Error submitting payment: " + err.message);
+                alert("Error: " + err.message);
             }
         };
 
-        // 4. LOAD REELS & CALCULATE SEPARATE EARNINGS
         function loadUserReels(uid) {
             const q = query(collection(db, "reels"), where("uid", "==", uid));
             onSnapshot(q, (snapshot) => {
                 const tbody = document.getElementById('history-table-body');
                 tbody.innerHTML = "";
-
                 let approvedCount = 0;
 
                 if (snapshot.empty) {
-                    tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-500">Abhi tak koi reel upload nahi hui hai.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-10 text-center text-slate-400 text-sm">Abhi tak koi reel upload nahi hui hai.</td></tr>`;
                 } else {
                     snapshot.forEach((doc) => {
                         const data = doc.data();
                         const status = data.status || 'pending';
-                        let badgeClass = "bg-amber-500/10 text-amber-400 border-amber-500/20";
+                        let badgeClass = "badge badge-amber";
                         let earningText = "₹0 (Pending)";
-
                         if (status === 'approved') {
                             approvedCount++;
-                            badgeClass = "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+                            badgeClass = "badge badge-green";
                             earningText = "₹60";
                         } else if (status === 'rejected') {
-                            badgeClass = "bg-red-500/10 text-red-400 border-red-500/20";
+                            badgeClass = "badge badge-red";
                             earningText = "₹0 (Rejected)";
                         }
-
                         tbody.innerHTML += `
                             <tr>
-                                <td class="px-6 py-4">${data.date || '-'}</td>
-                                <td class="px-6 py-4 font-medium text-white">${data.topic}</td>
-                                <td class="px-6 py-4 text-xs text-slate-400">${data.fileName || 'video.mp4'}</td>
-                                <td class="px-6 py-4 font-semibold">${earningText}</td>
-                                <td class="px-6 py-4">
-                                    <span class="px-2.5 py-1 text-xs rounded-full border capitalize ${badgeClass}">${status}</span>
-                                </td>
+                                <td class="px-5 py-3.5 text-slate-500">${data.date || '-'}</td>
+                                <td class="px-5 py-3.5 font-medium text-slate-900">${data.topic}</td>
+                                <td class="px-5 py-3.5 text-xs text-slate-400">${data.fileName || 'video.mp4'}</td>
+                                <td class="px-5 py-3.5 font-semibold text-slate-900">${earningText}</td>
+                                <td class="px-5 py-3.5"><span class="${badgeClass} capitalize">${status}</span></td>
                             </tr>
                         `;
                     });
@@ -497,7 +609,6 @@
                 const reelsEarning = approvedCount * 60;
                 const referralCount = 0;
                 const referralEarning = referralCount * 300;
-
                 document.getElementById('stat-reels-count').textContent = approvedCount;
                 document.getElementById('stat-reels-earning').textContent = reelsEarning;
                 document.getElementById('stat-referral-count').textContent = referralCount;
@@ -507,73 +618,65 @@
                 const wdStatus = document.getElementById('withdrawal-status');
                 if (referralCount >= 3) {
                     wdStatus.textContent = "Unlocked";
-                    wdStatus.className = "text-lg font-bold text-emerald-400 mt-1";
+                    wdStatus.className = "text-base font-bold text-emerald-600 mt-1";
                 } else {
                     wdStatus.textContent = `Locked (${referralCount}/3 Refs)`;
-                    wdStatus.className = "text-lg font-bold text-slate-200 mt-1";
+                    wdStatus.className = "text-base font-bold text-slate-900 mt-1";
                 }
             });
         }
 
-        // 5. SUBMIT NEW REEL
         window.handleUpload = async function(e) {
             e.preventDefault();
             if (!currentUser) return;
-
+            if (!paymentApproved) {
+                alert("Upload locked! Pehle ₹199 payment verify karwao.");
+                return;
+            }
             const topic = document.getElementById('reel-topic').value;
             const hashtags = document.getElementById('reel-hashtags').value;
             const desc = document.getElementById('reel-desc').value;
             const fileInput = document.getElementById('reel-file');
             const fileName = fileInput.files[0] ? fileInput.files[0].name : "video.mp4";
             const today = new Date().toLocaleDateString('en-IN');
-
             try {
                 await addDoc(collection(db, "reels"), {
                     uid: currentUser.uid,
                     agentName: currentUser.displayName || currentUser.email,
-                    topic,
-                    hashtags,
-                    desc,
-                    fileName,
-                    date: today,
-                    status: "pending",
+                    topic, hashtags, desc, fileName,
+                    date: today, status: "pending",
                     createdAt: new Date()
                 });
-                alert("Reel successfully submitted! Status: Pending Approval.");
+                alert("Reel submitted! Status: Pending Approval.");
                 document.getElementById('upload-form').reset();
                 window.switchTab('completed');
             } catch (err) {
-                alert("Error uploading task: " + err.message);
+                alert("Error: " + err.message);
             }
-        }
+        };
 
-        // 6. SIGN OUT
         window.signOutUser = function() {
-            signOut(auth).then(() => {
-                window.location.href = "https://creatorsink.in/";
-            });
-        }
+            signOut(auth).then(() => { window.location.href = "https://creatorsink.in/"; });
+        };
 
-        // 7. TAB SWITCHER (with History State)
         window.switchTab = function(tabName) {
             if (currentTab === tabName) return;
             applyTabUI(tabName);
             history.pushState({ tab: tabName }, "", `#${tabName}`);
-        }
+        };
 
-        // 8. COPY FUNCTIONS
         window.copyRefLink = function() {
             const copyText = document.getElementById("ref-link");
             copyText.select();
             navigator.clipboard.writeText(copyText.value);
             alert("Referral link copied!");
-        }
+        };
 
         window.copyUPI = function() {
             const upi = document.getElementById("admin-upi-id").textContent;
             navigator.clipboard.writeText(upi);
             alert("UPI ID copied: " + upi);
-        }
+        };
     </script>
     <script src="//code.tidio.co/umhqscnszyihajkrwba9tcymkamtfafk.js" async></script>
 </body>

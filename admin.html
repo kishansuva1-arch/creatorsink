@@ -189,6 +189,38 @@
 
         let allPayments = [];
         let currentPayFilter = 'pending';
+        let currentSection = 'reels';
+
+        // --- History / Back Button Navigation Setup ---
+        function pushNavState(section, reelFilter, payFilter) {
+            history.pushState(
+                { section, reelFilter, payFilter },
+                "",
+                `#${section}`
+            );
+        }
+
+        // Handle Browser / Phone Back Button
+        window.addEventListener('popstate', (event) => {
+            if (event.state) {
+                const { section, reelFilter, payFilter } = event.state;
+                applySectionUI(section || 'reels');
+                applyReelFilterUI(reelFilter || 'pending');
+                applyPayFilterUI(payFilter || 'pending');
+            } else {
+                // Default fallback if no state
+                applySectionUI('reels');
+                applyReelFilterUI('pending');
+                applyPayFilterUI('pending');
+            }
+        });
+
+        // Initial state replacement on load
+        history.replaceState(
+            { section: 'reels', reelFilter: 'pending', payFilter: 'pending' },
+            "",
+            "#reels"
+        );
 
         // 1. Auth Gate
         onAuthStateChanged(auth, (user) => {
@@ -357,27 +389,48 @@
             }
         };
 
-        // 7. Section Switcher
-        window.switchSection = function(section) {
+        // 7. Section Switcher (with History State)
+        function applySectionUI(section) {
+            currentSection = section;
             document.getElementById('section-reels').classList.toggle('hidden', section !== 'reels');
             document.getElementById('section-payments').classList.toggle('hidden', section !== 'payments');
             document.getElementById('tab-btn-reels').classList.toggle('active', section === 'reels');
             document.getElementById('tab-btn-payments').classList.toggle('active', section === 'payments');
+        }
+
+        window.switchSection = function(section) {
+            if (currentSection === section) return;
+            applySectionUI(section);
+            pushNavState(currentSection, currentReelFilter, currentPayFilter);
         };
 
-        // 8. Filter Switchers
-        window.setReelFilter = function(filter) {
+        // 8. Filter Switchers (with History State)
+        function applyReelFilterUI(filter) {
             currentReelFilter = filter;
             document.querySelectorAll('[id^="reel-filter-"]').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`reel-filter-${filter}`).classList.add('active');
+            const activeBtn = document.getElementById(`reel-filter-${filter}`);
+            if (activeBtn) activeBtn.classList.add('active');
             renderReelsTable();
+        }
+
+        window.setReelFilter = function(filter) {
+            if (currentReelFilter === filter) return;
+            applyReelFilterUI(filter);
+            pushNavState(currentSection, currentReelFilter, currentPayFilter);
         };
 
-        window.setPayFilter = function(filter) {
+        function applyPayFilterUI(filter) {
             currentPayFilter = filter;
             document.querySelectorAll('[id^="pay-filter-"]').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(`pay-filter-${filter}`).classList.add('active');
+            const activeBtn = document.getElementById(`pay-filter-${filter}`);
+            if (activeBtn) activeBtn.classList.add('active');
             renderPaymentsTable();
+        }
+
+        window.setPayFilter = function(filter) {
+            if (currentPayFilter === filter) return;
+            applyPayFilterUI(filter);
+            pushNavState(currentSection, currentReelFilter, currentPayFilter);
         };
 
         // 9. Sign Out

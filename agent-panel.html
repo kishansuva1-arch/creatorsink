@@ -411,6 +411,11 @@
         let currentUser = null;
         let currentTab = 'dashboard';
         let paymentApproved = false;
+
+        // Shared earning counters — kept live so both cards stay in sync
+        let totalReelEarnings = 0;
+        let totalReferralCount = 0;
+
         const validTabs = ['dashboard', 'payment', 'upload', 'completed', 'referrals', 'terms'];
 
         function applyTabUI(tabName) {
@@ -482,6 +487,28 @@
         // Initial state: locked
         applyUploadLock();
 
+        // Recompute all four dashboard cards + withdrawal status from live counters
+        function updateEarningStats() {
+            const referralEarning = totalReferralCount * 300;
+
+            document.getElementById('stat-reels-count').textContent = Math.floor(totalReelEarnings / 60);
+            document.getElementById('stat-reels-earning').textContent = totalReelEarnings;
+            document.getElementById('stat-referral-count').textContent = totalReferralCount;
+            document.getElementById('stat-referral-earning').textContent = referralEarning;
+            document.getElementById('stat-total-earning').textContent =
+                totalReelEarnings + referralEarning;
+
+            const wdStatus = document.getElementById('withdrawal-status');
+            if (totalReferralCount >= 3) {
+                wdStatus.textContent = "Unlocked";
+                wdStatus.className = "text-base font-bold text-emerald-600 mt-1";
+            } else {
+                wdStatus.textContent = `Locked (${totalReferralCount}/3 Refs)`;
+                wdStatus.className = "text-base font-bold text-slate-900 mt-1";
+            }
+        }
+        updateEarningStats();
+
         onAuthStateChanged(auth, (user) => {
             if (!user) {
                 window.location.href = "https://creatorsink.in/";
@@ -494,6 +521,7 @@
                 document.getElementById('auth-loader').classList.add('hidden');
                 loadUserReels(user.uid);
                 checkPaymentStatus(user.uid);
+                loadReferrals(user.uid);
             }
         });
 
@@ -544,6 +572,26 @@
                     payBadge.textContent = "Rejected";
                     payBadge.className = "badge badge-red";
                 }
+            });
+        }
+
+        // Live referral count — feeds Withdrawal Status + Referral Earning cards
+        function loadReferrals(uid) {
+            // Field names assumed: referrerUid = inviter, status = "valid" | "pending" | "rejected"
+            // If your schema uses referrerId / refBy, change the where() field below once.
+            const q = query(
+                collection(db, "referrals"),
+                where("referrerUid", "==", uid)
+            );
+
+            onSnapshot(q, (snapshot) => {
+                let validCount = 0;
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    if (data.status !== "rejected" && data.status !== "invalid") validCount++;
+                });
+                totalReferralCount = validCount;
+                updateEarningStats();
             });
         }
 
@@ -606,23 +654,8 @@
                     });
                 }
 
-                const reelsEarning = approvedCount * 60;
-                const referralCount = 0;
-                const referralEarning = referralCount * 300;
-                document.getElementById('stat-reels-count').textContent = approvedCount;
-                document.getElementById('stat-reels-earning').textContent = reelsEarning;
-                document.getElementById('stat-referral-count').textContent = referralCount;
-                document.getElementById('stat-referral-earning').textContent = referralEarning;
-                document.getElementById('stat-total-earning').textContent = reelsEarning + referralEarning;
-
-                const wdStatus = document.getElementById('withdrawal-status');
-                if (referralCount >= 3) {
-                    wdStatus.textContent = "Unlocked";
-                    wdStatus.className = "text-base font-bold text-emerald-600 mt-1";
-                } else {
-                    wdStatus.textContent = `Locked (${referralCount}/3 Refs)`;
-                    wdStatus.className = "text-base font-bold text-slate-900 mt-1";
-                }
+                totalReelEarnings = approvedCount * 60;
+                updateEarningStats();
             });
         }
 
